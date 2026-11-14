@@ -1,5 +1,5 @@
 # Project status: AI-Helpers
-Last updated: 2026-11-14 by Claude (session close, after the owner's decisions)   ·   Last activity seen: 2026-11-14 (PR #7 merged)
+Last updated: 2026-11-14 by Claude (session close)   ·   Last activity seen: 2026-11-14 (PR #7 merged)
 
 ## Goal (brief)
 One personal toolkit that applies the Department of Internal Arguments and Scrum Around and Find
@@ -44,13 +44,13 @@ these skills at employer data.**
   - Per-surface install steps for a private repo (chat, Cowork, phone), recorded as verified.
   - Parked minor findings: the skill-reference check only spots some names; there's no plugin LICENSE or icon (only needed if it's ever shared); 2FA on the GitHub account (owner to confirm).
 - **Off-plan:** none.
-- **In review (v0.5.3, PR after #8):**
+- **Merged in PR #9 (v0.5.3):**
   - The secret scan shows "N commit(s) in range" on its summary page, and fails at 0.
   - The `upstream/` copies (about 3 MB) are removed. `UPSTREAM.md` now keeps links plus the commit each project was last reviewed at.
   - The "Upstream" workflow checks for new commits monthly, and checks that the recorded pins exist.
 
 ## Next three actions
-1. **Merge the v0.5.3 PR, then check each place you use.** Owner. Ask the guide in chat, Cowork and on your phone: "What version of ai-helpers is installed?"
+1. **Check each place you use.** (v0.5.3 is merged.) Owner. Ask the guide in chat, Cowork and on your phone: "What version of ai-helpers is installed?"
    – Done means: each says 0.5.3, and the live quick-reference footer matches the repo's build ID.
 2. **Watch the first secret scan on the new PR.** Owner (Claude can check it for you). The check's summary page should say "N commit(s) in range" with N above 0.
    – Done means: the line shows a number above 0, and no leaks.
@@ -98,3 +98,4 @@ Why: it's software with checks and versions, used everywhere.   ·   Last checke
 | 2026-11-14 | Built v0.1–v0.5.1 across PRs #1–#7. First full catch-up; this file created. |
 | 2026-11-14 | Owner confirmed chat has v0.5.1 (the stale copy was only in the cloud session). v0.5.2 hardening PR opened from the catch-up findings. |
 | 2026-11-14 | PR #8 merged. Owner decided: skip enforcement and the weekly refresh for now; add the scan guard; upstream links only. v0.5.3 PR opened. |
+| 2026-11-14 | PR #9 merged (v0.5.3). The quick reference gained a "skills, personas and agents" section (owner's request), live as build ac2d87c9. |
