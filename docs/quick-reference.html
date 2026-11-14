@@ -1,0 +1,315 @@
+<title>AI-Helpers Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="ai-helpers-version" content="0.4.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a pocket field guide. Version stamp up top, "say this" cards first, then flows, places, report format, and setup. One column on phones, two-column card grids on wider screens. */
+:root {
+  --bg: #f6f7f6;
+  --surface: #ffffff;
+  --fg: #17201f;
+  --muted: #5a6866;
+  --line: #d9dfdd;
+  --accent: #0d6b66;
+  --accent-soft: #e2f0ee;
+  --prompt-bg: #eef2f1;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --font-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111716; --surface: #18201f; --fg: #e4ebe9; --muted: #9aa8a5; --line: #2b3634;
+    --accent: #5cc4bb; --accent-soft: #173431; --prompt-bg: #1f2927; --warn: #e5b45a; --warn-soft: #332814;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111716; --surface: #18201f; --fg: #e4ebe9; --muted: #9aa8a5; --line: #2b3634;
+  --accent: #5cc4bb; --accent-soft: #173431; --prompt-bg: #1f2927; --warn: #e5b45a; --warn-soft: #332814;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 56px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.02rem; }
+p { margin: 0; max-width: 65ch; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 12px; }
+.stamp {
+  display: inline-flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+  font-size: 0.84rem; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface);
+  align-self: flex-start;
+}
+.stamp strong { color: var(--fg); font-family: var(--font-mono); font-weight: 500; }
+.lede { color: var(--muted); }
+
+section { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.card .when { font-size: 0.85rem; color: var(--muted); }
+.skill { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; align-self: flex-start; }
+.prompt {
+  display: flex; gap: 8px; align-items: flex-start;
+  background: var(--prompt-bg); border-radius: 6px; padding: 8px 10px; font-family: var(--font-mono); font-size: 0.84rem; min-width: 0;
+}
+.prompt span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.copy {
+  flex: none; font: 500 0.72rem var(--font-body); color: var(--accent); background: transparent;
+  border: 1px solid var(--line); border-radius: 4px; padding: 2px 7px; cursor: pointer;
+}
+.copy:hover { border-color: var(--accent); }
+
+ol.flow { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+ol.flow li { padding-left: 4px; }
+ol.flow li::marker { color: var(--accent); font-weight: 600; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.9rem; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+
+pre.header {
+  margin: 0; background: var(--prompt-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto;
+  font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.6;
+}
+.sev { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { font-size: 0.8rem; border-radius: 999px; padding: 2px 10px; border: 1px solid var(--line); }
+.pill.b { color: var(--warn); background: var(--warn-soft); border-color: transparent; font-weight: 600; }
+
+ul.rules { margin: 0; padding-left: 1.1em; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 24px; }
+ul.rules li::marker { color: var(--accent); }
+
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 14px; font-size: 0.88rem; }
+.note strong { color: var(--warn); }
+footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Quick reference</div>
+    <h1>AI-Helpers Field Guide</h1>
+    <p class="lede">What to say to Claude to use your ai-helpers personas in chat, Cowork and Claude Code. Copy a prompt, paste it, and change the part in brackets.</p>
+    <div class="stamp">
+      <span>Describes <strong>ai-helpers v0.4.0</strong></span>
+      <span>Updated <strong>2026-11-14</strong></span>
+      <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.4.0.”</em></span>
+    </div>
+  </header>
+
+  <section aria-labelledby="say">
+    <div class="eyebrow">Say this</div>
+    <h2 id="say">One prompt per situation</h2>
+    <div class="grid">
+      <div class="card" data-skill="catch-up-project">
+        <h3>Picking up something already started</h3>
+        <span class="skill">catch-up-project</span>
+        <div class="prompt"><span>Catch up on this project and tell me where it stands.</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">It reads everything first, checks the goal with you, sorts the work into done, in progress, stalled and not started, then re-plans from today and offers a PROJECT_STATUS.md.</p>
+      </div>
+      <div class="card" data-skill="write-brief">
+        <h3>Starting something new</h3>
+        <span class="skill">write-brief</span>
+        <div class="prompt"><span>Write a brief for [what I want to do] before we start.</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">It pins down the goal, what's in and out, what “done” means, and when to stop and ask.</p>
+      </div>
+      <div class="card" data-skill="plan-project">
+        <h3>Planning it out</h3>
+        <span class="skill">plan-project</span>
+        <div class="prompt"><span>Plan this project: milestones, owners, dates, risks and the next three actions.</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">The planner doesn't approve its own plan, so ask the reviewer next.</p>
+      </div>
+      <div class="card" data-skill="review-work">
+        <h3>Checking finished work</h3>
+        <span class="skill">review-work</span>
+        <div class="prompt"><span>Review this against the brief. Give both verdicts and number the findings.</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">Works for code, plans, documents, research and scheduled tasks.</p>
+      </div>
+      <div class="card" data-skill="challenge">
+        <h3>Before anything risky or costly</h3>
+        <span class="skill">challenge</span>
+        <div class="prompt"><span>Play devil's advocate on this. What breaks first?</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">Use after the review, not instead of it. Best for money, security, public or irreversible steps.</p>
+      </div>
+      <div class="card" data-skill="research">
+        <h3>Finding something out</h3>
+        <span class="skill">research</span>
+        <div class="prompt"><span>Research [question]. Cite sources and say how confident you are.</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">It gives options and trade-offs, and leaves the decision to you.</p>
+      </div>
+      <div class="card" data-skill="design-scheduled-task">
+        <h3>Making something recurring</h3>
+        <span class="skill">design-scheduled-task</span>
+        <div class="prompt"><span>Design a scheduled task that [does X] every [Monday 8am].</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">Read-only unless you name what it may do. It stays quiet when nothing changed and needs your OK before it's created.</p>
+      </div>
+      <div class="card" data-skill="check-setup">
+        <h3>Is this the right place?</h3>
+        <span class="skill">check-setup</span>
+        <div class="prompt"><span>Is this in the right place, or should it move to a Project, Cowork or Claude Code?</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">It recommends stay, move or split, and writes the handoff if you agree.</p>
+      </div>
+      <div class="card" data-skill="working-principles">
+        <h3>Holding Claude to the rules</h3>
+        <span class="skill">working-principles</span>
+        <div class="prompt"><span>Follow the ai-helpers working principles for this.</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">Every persona loads these anyway. This is useful in a plain chat.</p>
+      </div>
+      <div class="card" data-skill="guide">
+        <h3>Forgot what's available?</h3>
+        <span class="skill">guide</span>
+        <div class="prompt"><span>What ai-helpers skills do I have, and which one fits [situation]?</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">It answers from what's installed right now, so it's always current, unlike this page.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="flows">
+    <div class="eyebrow">Common flows</div>
+    <h2 id="flows">Putting them together</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>New project</h3>
+        <ol class="flow">
+          <li>Write a brief</li>
+          <li>Plan it</li>
+          <li>Review the plan</li>
+          <li>Challenge it, if it's risky</li>
+          <li>Do the work</li>
+          <li>Review the result against the brief</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Project already under way</h3>
+        <ol class="flow">
+          <li>Catch up on this project</li>
+          <li>Confirm the goal it reconstructed</li>
+          <li>Approve saving PROJECT_STATUS.md</li>
+          <li>Next time, it starts by reading that file</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>End of a work session</h3>
+        <ol class="flow">
+          <li><span class="mono">Update the project status.</span></li>
+          <li>It runs a quick refresh, not a full catch-up</li>
+          <li>It checks the setup if the check date has passed</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="places">
+    <div class="eyebrow">Where work should live</div>
+    <h2 id="places">Pick the right place</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Place</th><th>Best for</th><th>Time to move when…</th></tr></thead>
+        <tbody>
+          <tr><td>Regular chat</td><td>One-offs you finish in one sitting</td><td>You keep coming back, re-explain context, or re-upload files</td></tr>
+          <tr><td>Claude Project</td><td>Ongoing thinking and writing on one topic, with shared files and instructions</td><td>It's mostly doing (files, apps, many deliverables), or it's code that must run</td></tr>
+          <tr><td>Cowork task</td><td>Multi-step doing: files, connected apps, documents and spreadsheets</td><td>It's quick (use chat), or it's software needing a repo and tests</td></tr>
+          <tr><td>Cowork scheduled task</td><td>The same request on a rhythm</td><td>It's always quiet, often ignored, or needs approval every run</td></tr>
+          <tr><td>Claude Code</td><td>Software that needs to run, be tested and versioned</td><td>The output is a plan, document or decision, not working code</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="when">Often the answer is a split, such as planning in a Project, building in Claude Code, and a weekly check as a scheduled task.</p>
+  </section>
+
+  <section aria-labelledby="report">
+    <div class="eyebrow">Reading results</div>
+    <h2 id="report">Every report ends the same way</h2>
+    <pre class="header">ROLE:          who did it
+TASK:          what, with a link
+OUTCOME:       done | partial | blocked
+CHECKS:        each one pass | fail | not-run | n-a, and how
+CHANGED:       what was created or edited
+SOURCES:       what it's based on
+NOT VERIFIED:  what nobody checked  ← read this first
+NEEDS YOU:     your decisions and approvals</pre>
+    <div class="sev">
+      <span class="pill b">blocking: fix before use</span>
+      <span class="pill">important: fix soon</span>
+      <span class="pill">minor: nice to fix</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="rules">
+    <div class="eyebrow">The principles</div>
+    <h2 id="rules">What every persona sticks to</h2>
+    <ul class="rules">
+      <li>Check where things stand first</li>
+      <li>Brief before work</li>
+      <li>Whoever did it doesn't approve it</li>
+      <li>Check the real result and list what wasn't checked</li>
+      <li>Never assume your approval</li>
+      <li>Stop and ask rather than guess</li>
+      <li>Never lower the bar to finish</li>
+      <li>No hidden work: everything has a home</li>
+      <li>Material only goes where it's allowed</li>
+      <li>Keep work in the right place</li>
+      <li>Change one thing at a time</li>
+      <li>One report shape</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="setup">
+    <div class="eyebrow">Install and update</div>
+    <h2 id="setup">Keeping the plugin current</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Claude chat and Cowork</h3>
+        <p class="when">Plugins in the sidebar → Your plugins → ai-helpers → Skills tab. If new skills are missing, remove the plugin and add it again from the marketplace.</p>
+      </div>
+      <div class="card">
+        <h3>Claude Code</h3>
+        <div class="prompt"><span>/plugin marketplace update ai-helpers</span><button class="copy" type="button">Copy</button></div>
+        <p class="when">Check with <code>claude plugin list</code> or <code>claude plugin details ai-helpers</code>.</p>
+      </div>
+    </div>
+    <p class="note"><strong>Keeping this page fresh:</strong> the master copy is <code>docs/quick-reference.html</code> in the AI-Helpers repo. A check on every pull request fails if a skill is added or renamed without updating this page or its version stamp.</p>
+  </section>
+
+  <footer>Built from the AI-Helpers repo. Personas adapted from Department of Internal Arguments by ChiefGyk3D (Apache-2.0).</footer>
+</div>
+
+<script>
+document.querySelectorAll(".copy").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var text = btn.previousElementSibling.textContent;
+    function done(label) { btn.textContent = label; setTimeout(function () { btn.textContent = "Copy"; }, 1500); }
+    function selectIt() {
+      var r = document.createRange(); r.selectNodeContents(btn.previousElementSibling);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done("Selected");
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () { done("Copied"); }, selectIt);
+    } catch (e) { selectIt(); }
+  });
+});
+</script>
