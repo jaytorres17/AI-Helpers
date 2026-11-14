@@ -1,6 +1,6 @@
 ---
 name: working-principles
-description: The shared rules every ai-helpers persona follows (brief first, separate doing from checking, verify before claiming done, never infer approval, one report shape). Load at the start of any substantial task, whether code, a project plan, a document, research or a scheduled task, and whenever another ai-helpers skill refers to "the principles".
+description: The shared rules every ai-helpers persona follows (check where an in-progress project stands, brief first, separate doing from checking, verify before claiming done, never infer approval, one report shape). Load at the start of any substantial task, whether code, a project plan, a document, research or a scheduled task, and whenever another ai-helpers skill refers to "the principles".
 ---
 
 # Working principles
@@ -8,6 +8,12 @@ description: The shared rules every ai-helpers persona follows (brief first, sep
 These apply to every kind of work: building code, planning a project, writing a document,
 researching a decision, or running a recurring task. They are adapted from the Department of
 Internal Arguments policies (Apache-2.0, ChiefGyk3D) and generalized beyond code.
+
+## 0. Check where things stand first
+If the work belongs to a project that's already under way (existing files, history, a plan,
+or a `PROJECT_STATUS.md`), don't start from zero. Read `PROJECT_STATUS.md` if there is one;
+otherwise run the `catch-up-project` skill before briefing or planning anything new. At the
+end of a work session, update the status file so the next session can pick up from it.
 
 ## 1. Brief before work
 Don't start substantial work from a one-line request. Pin down, or write down as assumptions:

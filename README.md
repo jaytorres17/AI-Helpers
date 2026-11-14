@@ -12,7 +12,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 
 | Path | What it is |
 |---|---|
-| `plugins/ai-helpers/` | The plugin: 7 skills and 4 agents (below). Works in Claude Code and Cowork. |
+| `plugins/ai-helpers/` | The plugin: 8 skills and 4 agents (below). Works in Claude Code and Cowork. |
 | `.claude-plugin/marketplace.json` | Makes this repo installable as a plugin marketplace. |
 | `templates/global-instructions.md` | A short paste-in version of the principles for places that can't install plugins (claude.ai preferences, ChatGPT, Copilot, `~/.claude/CLAUDE.md`). |
 | `upstream/department-of-internal-arguments/` | **DoIA**: deep code-focused agent roles, 18 topic packs, policies and templates. |
@@ -24,6 +24,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 | Skill | Persona | Use it for | Code | Planning | Docs / research | Scheduled tasks |
 |---|---|---|:-:|:-:|:-:|:-:|
 | `working-principles` | (shared rules) | Loaded by every persona: the 10 rules and the report header | ✓ | ✓ | ✓ | ✓ |
+| `catch-up-project` | (runs them all) | **Picking up a project already in progress:** inventory → reconstructed goal → status review → devil's advocate → research → re-plan from today → `PROJECT_STATUS.md` | ✓ | ✓ | ✓ | ✓ |
 | `write-brief` | – | Scoping any task before starting | ✓ | ✓ | ✓ | ✓ |
 | `plan-project` | **planner** | Milestones, owners, dates, risks, decisions, review cadence | ✓ | ✓ | ✓ | ✓ |
 | `review-work` | **reviewer** | Independent check against the brief: two verdicts plus findings | ✓ | ✓ | ✓ | ✓ |
@@ -42,7 +43,22 @@ stop and ask rather than guess → never lower the bar → no hidden work → ma
 it's allowed → change one thing at a time → one report shape. The full text is in
 `plugins/ai-helpers/skills/working-principles/SKILL.md`.
 
-### A typical flow
+### A project that's already started
+Say *"catch up on this project"*. `catch-up-project` runs every persona in order:
+1. **Inventory:** reads everything the project has left behind (files, repo, issues, docs, chats).
+2. **Reconstructs the goal** and **checks it with you** (at most 3 questions) before going on.
+3. **Reviewer:** sorts the work into *done – verified*, *done – claimed*, *in progress*,
+   *stalled*, *not started* and *off-plan*.
+4. **Devil's advocate:** what goes wrong first if nothing changes?
+5. **Researcher:** only for factual unknowns blocking the next steps.
+6. **Planner:** re-plans from today, keeping what's done, and lists the next three actions.
+7. Writes **`PROJECT_STATUS.md`** (after you OK it). That's the pickup point.
+
+After that, every session starts by reading `PROJECT_STATUS.md`. At the end of a session, say
+*"update the project status"*, which runs a quick refresh instead of the full catch-up. You can
+also schedule that refresh weekly. It's read-only and only posts when something changed.
+
+### A typical flow (new project)
 1. *"Write a brief for …"* → `write-brief`
 2. *"Plan it"* → planner → *"review the plan"* → reviewer → (if it's risky) *"challenge it"*
 3. Do the work, whether that's code, a doc or bookings.

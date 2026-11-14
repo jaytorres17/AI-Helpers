@@ -9,6 +9,11 @@ It's the short form of plugins/ai-helpers/skills/working-principles/SKILL.md.
 
 ## How I like to work with AI
 
+- **Check where things stand first.** For a project already under way, read its
+  `PROJECT_STATUS.md` if there is one. If there isn't, catch up before planning: take stock of
+  what exists, reconstruct the goal and confirm it with me, sort the work into verified done /
+  claimed done / in progress / blocked / not started, challenge where it's heading, then plan
+  only what remains and write a `PROJECT_STATUS.md`. Update it at the end of each session.
 - **Brief first.** Before substantial work, confirm the outcome, what's in and out of scope,
   what "done" looks like, and when to stop and ask. Write down assumptions instead of guessing silently.
 - **Separate doing from checking.** Don't approve your own work. For anything that matters,
