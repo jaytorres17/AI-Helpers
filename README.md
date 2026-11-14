@@ -15,6 +15,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 | `plugins/ai-helpers/` | The plugin: 10 skills and 4 agents (below). Works in Claude Code and Cowork. |
 | `.claude-plugin/marketplace.json` | Makes this repo installable as a plugin marketplace. |
 | `docs/quick-reference.html` | The **[AI-Helpers Field Guide](https://claude.ai/artifact/5cS4biHpUhK4P9AE1vcWCQ)**: copy-and-paste prompts for every skill. This file is the master copy; the link is the published view. A check on every pull request flags it when it falls behind the plugin. |
+| `lessons/` | The lessons home: one file per tool or topic, for things that took real effort to figure out. Project-only lessons go in that project's `PROJECT_STATUS.md`. |
 | `templates/global-instructions.md` | A short paste-in version of the principles for places that can't install plugins (claude.ai preferences, ChatGPT, Copilot, `~/.claude/CLAUDE.md`). |
 | `upstream/department-of-internal-arguments/` | **DoIA**: deep code-focused agent roles, 18 topic packs, policies and templates. |
 | `upstream/scrum-around-and-find-out/` | **SAFO**: GitHub Project board as code, agent routing, playbook. Optional for later. |
@@ -41,9 +42,11 @@ writing code, the main session (or DoIA's `implementer` in `upstream/`) does the
 ai-helpers reviewer checks it.
 
 ### The principles in one breath
-Brief first → separate doing from checking → verify, don't assume → never infer approval →
-stop and ask rather than guess → never lower the bar → no hidden work → material only goes where
-it's allowed → change one thing at a time → one report shape. The full text is in
+Check where things stand → brief first → separate doing from checking → done means verified →
+look before instructing → never infer approval → act, then report → never lower the bar → no
+hidden work → material only goes where it's allowed → ask for access once → let tools count →
+write lessons where they'll be found → keep work in the right place → change one thing at a
+time → one report shape. The full text is in
 `plugins/ai-helpers/skills/working-principles/SKILL.md`.
 
 ### A project that's already started
@@ -127,6 +130,20 @@ plugin's own `NOTICE` says what was adapted.
 
 Read more: `upstream/department-of-internal-arguments/docs/what-and-why.md` and
 `upstream/scrum-around-and-find-out/docs/why.md`.
+
+## Checks on every pull request
+
+The `Checks` workflow runs automatically on GitHub:
+
+| Check | Fails when |
+|---|---|
+| `quick-reference` | A skill was added or renamed without updating the quick reference, or its version stamp is wrong |
+| `repo` | Plugin files changed without a version bump; a skill or agent is malformed or refers to a missing skill; `upstream/` was edited without updating `UPSTREAM.md`; a link points to a missing file |
+| `secrets` | A key, token or password shows up in the commits (gitleaks) |
+
+Run the first two yourself with `python3 scripts/check-quick-reference.py` and
+`python3 scripts/check-repo.py`. To **require** them before merging, add a rule for `main` under
+the repo's **Settings → Rules** (or **Branches**) that requires these three checks to pass.
 
 ## Keeping things up to date
 

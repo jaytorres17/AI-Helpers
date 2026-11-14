@@ -10,6 +10,7 @@ edit those by hand; use `scripts/update-upstream.sh`).
    `ai-helpers-version` meta tag, the visible "ai-helpers vX.Y.Z" stamp, and the "Updated" date.
 3. Run the checks:
    - `python3 scripts/check-quick-reference.py` (must print "current")
+   - `python3 scripts/check-repo.py` (version bump, plugin shape, upstream copies, links)
    - `claude plugin validate plugins/ai-helpers` and `claude plugin validate .`
 4. **Republish the quick-reference artifact to the same link**, from `docs/quick-reference.html`:
    https://claude.ai/artifact/5cS4biHpUhK4P9AE1vcWCQ
@@ -17,4 +18,6 @@ edit those by hand; use `scripts/update-upstream.sh`).
    create a new artifact, because the user has bookmarked this link.
 5. Update the README if what a skill does has changed.
 
-The `Quick reference is current` GitHub workflow runs step 3's first check on every pull request.
+The `Checks` GitHub workflow (`.github/workflows/checks.yml`) runs the two scripts plus a
+gitleaks secret scan on every pull request and push to `main`. Third-party actions are pinned
+to exact commits; keep it that way when updating them.

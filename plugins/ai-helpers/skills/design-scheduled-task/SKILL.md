@@ -30,7 +30,7 @@ remember this conversation.
 8. **Set a review date** for the task itself (e.g. after 2 weeks): is it still useful, too noisy,
    or missing things? Record it in the plan.
 9. **Get the human's OK** on the final prompt, schedule and allowed side effects before creating
-   it (principle 4). Creating the schedule is itself an action that needs approval.
+   it (principle 6). Creating the schedule is itself an action that needs approval.
 
 ## Prompt template
 
@@ -54,6 +54,6 @@ Before posting: check whether this run's output already exists; if so, don't pos
 - The schedule and time zone are explicit, and there's an end or review date.
 - Side effects are none, or each one is named and approved by the human.
 - Quiet-run, failure and duplicate rules are present.
-- The output destination is allowed for this material (principle 8).
+- The output destination is allowed for this material (principle 10).
 
 End with the report header from the principles (ROLE: scheduler).

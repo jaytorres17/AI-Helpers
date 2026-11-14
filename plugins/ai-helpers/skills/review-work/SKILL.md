@@ -27,6 +27,15 @@ tell what was asked, stop and say so. Don't guess.
 - Don't fix things yourself unless the brief asks you to. Your job is the verdict.
 - Leave things as you found them: if you changed anything to test it, undo it and say so.
 
+## Fix rounds
+- For each finding, the lead (the user or the main session) decides: **fix now** or **park**.
+  A parked finding gets the reason and the cost if that call turns out wrong, and goes in the
+  plan or status file so it isn't lost.
+- **Cap: three fix rounds.** If the review keeps finding *new* problems each round, the
+  structure is probably wrong. Stop patching symptoms and say so: recommend rethinking the
+  approach, or a fresh reviewer and author who see the whole picture.
+- A re-review checks only the numbered findings and what the fix touched (see Method).
+
 ## Checklists by type
 - **Code:** run the project's full test/lint command and report the exit code; try bad and edge
   inputs; for each claimed fix, undo it and confirm a test fails, then restore it. For deeper code
