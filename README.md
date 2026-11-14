@@ -12,8 +12,9 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 
 | Path | What it is |
 |---|---|
-| `plugins/ai-helpers/` | The plugin: 9 skills and 4 agents (below). Works in Claude Code and Cowork. |
+| `plugins/ai-helpers/` | The plugin: 10 skills and 4 agents (below). Works in Claude Code and Cowork. |
 | `.claude-plugin/marketplace.json` | Makes this repo installable as a plugin marketplace. |
+| `docs/quick-reference.html` | The **[AI-Helpers Field Guide](https://claude.ai/artifact/5cS4biHpUhK4P9AE1vcWCQ)**: copy-and-paste prompts for every skill. This file is the master copy; the link is the published view. A check on every pull request flags it when it falls behind the plugin. |
 | `templates/global-instructions.md` | A short paste-in version of the principles for places that can't install plugins (claude.ai preferences, ChatGPT, Copilot, `~/.claude/CLAUDE.md`). |
 | `upstream/department-of-internal-arguments/` | **DoIA**: deep code-focused agent roles, 18 topic packs, policies and templates. |
 | `upstream/scrum-around-and-find-out/` | **SAFO**: GitHub Project board as code, agent routing, playbook. Optional for later. |
@@ -23,6 +24,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 
 | Skill | Persona | Use it for | Code | Planning | Docs / research | Scheduled tasks |
 |---|---|---|:-:|:-:|:-:|:-:|
+| `guide` | – | Help on ai-helpers itself: what's installed now, what to type, and whether the quick reference is current | ✓ | ✓ | ✓ | ✓ |
 | `working-principles` | (shared rules) | Loaded by every persona: the 10 rules and the report header | ✓ | ✓ | ✓ | ✓ |
 | `catch-up-project` | (runs them all) | **Picking up a project already in progress:** inventory → reconstructed goal → status review → devil's advocate → research → re-plan from today → `PROJECT_STATUS.md` | ✓ | ✓ | ✓ | ✓ |
 | `check-setup` | – | **Is this in the right place?** Chat vs Claude Project vs Cowork task vs scheduled task vs Claude Code; recommends stay / move / split and hands over cleanly | ✓ | ✓ | ✓ | ✓ |

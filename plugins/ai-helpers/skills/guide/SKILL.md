@@ -1,0 +1,41 @@
+---
+name: guide
+description: Quick help on using the ai-helpers plugin itself, always answered from the skills as they are installed right now. It lists what's available, says what to type for a situation, and checks the installed version against the quick-reference page. Use when the user asks "how do I use ai-helpers", "what skills do I have", "what should I say to…", "which helper for this?", "what version is installed" or "is my quick reference up to date".
+---
+
+# ai-helpers guide
+
+Answer from **what is installed now**, not from memory or an old page. The skills listed in
+your current session are the source of truth. The quick-reference page is a snapshot and can
+fall behind.
+
+## When asked what's available
+1. List every skill from the ai-helpers plugin that's in your current session, each with one
+   line in plain words and one example of what to type. If you can see the plugin's version
+   (in `plugin.json`, the plugin page, or `claude plugin list`), say it. If you can't, say so.
+2. Group them by situation:
+   - **Starting something new:** write-brief → plan-project
+   - **Picking up something already started:** catch-up-project (or a quick refresh if a
+     `PROJECT_STATUS.md` exists)
+   - **Checking work:** review-work, then challenge for anything high-stakes
+   - **Finding things out:** research
+   - **Recurring work:** design-scheduled-task
+   - **Is this in the right place?:** check-setup
+   - **The rules behind all of them:** working-principles
+   - **This help:** guide
+   Include any skill that's installed but not in these groups, and leave out any listed here
+   that isn't installed.
+
+## When asked "what should I do / say for X"
+Pick the one or two skills that fit, give the exact sentence to type, and say what will
+happen (including where it will stop to ask them). Keep it short.
+
+## Is the quick reference up to date?
+The quick-reference page shows a version stamp ("Describes ai-helpers vX.Y.Z"). If the user
+gives you that version, compare it with the installed version and skill list:
+- **Same version, same skills:** it's current.
+- **Different:** say which skills are new, renamed or missing on the page, and suggest
+  updating the page. The source lives in the AI-Helpers repo at `docs/quick-reference.html`.
+
+## Output
+Plain, short answers. Don't use the full report header unless the user asks for it.
