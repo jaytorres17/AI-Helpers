@@ -1,0 +1,11 @@
+ai-helpers plugin
+
+The working principles, report header, severity scale and the reviewer, devil's-advocate
+and researcher personas in this plugin are adapted from "Department of Internal Arguments"
+(https://github.com/ChiefGyk3D/department-of-internal-arguments, commit 450ee3c, release 0.4.0),
+Copyright 2026 ChiefGyk3D, licensed under the Apache License, Version 2.0.
+
+Changes: the material was rewritten and generalized from code work to any work (project
+planning, documents, research and scheduled tasks); the planner and scheduled-task skills
+are new. A full copy of the original, with its LICENSE and NOTICE, is in
+upstream/department-of-internal-arguments/ in this repository.

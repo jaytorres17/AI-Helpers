@@ -1,0 +1,15 @@
+{
+  "name": "ai-helpers",
+  "version": "0.1.0",
+  "description": "General-purpose personas and working principles for code, project planning and scheduled tasks: brief first, separate doing from checking, verify before claiming done, never infer approval.",
+  "author": {
+    "name": "jaytorres17"
+  },
+  "keywords": [
+    "personas",
+    "planning",
+    "review",
+    "scheduled-tasks",
+    "cowork"
+  ]
+}
