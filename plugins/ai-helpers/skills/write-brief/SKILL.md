@@ -44,6 +44,8 @@ so a reviewer can tell whether it's done without asking the author.
 
 ## Type-specific additions
 - **Code:** the exact test/lint command (the "gate"), the branch, and the files allowed to change.
+- **Anything in a GitHub repo:** which automatic checks guard it (see "Repo checks" in
+  `plan-project`). If it has none yet, say so and suggest them.
 - **Plan:** the planning horizon, who the plan is for, and the decisions it must settle.
 - **Document:** the audience, length, tone, and where it will be published.
 - **Research:** the exact question, how confident the answer must be, and the deadline.

@@ -31,6 +31,19 @@ mark your own plan approved: hand it to `review-work`.
 8. **Make the work visible** (principle 9). Offer to turn tasks into issues, task-list items or
    calendar blocks, and do so only after the user agrees, because creating them in shared tools
    is a visible action.
+9. **Repo checks, if the work lives in a GitHub repo.** Look at what checks the repo already
+   runs (`.github/workflows/`), then suggest only the ones that fit, as an early setup task:
+   - **Code:** run the tests and lint on every pull request (the brief's gate).
+   - **Every repo:** a secret scan (for example gitleaks), so keys and passwords never land in
+     history.
+   - **Dependencies:** turn on Dependabot security updates in the repo's settings.
+   - **"No hidden work":** a check that every pull request links an issue (`Closes #12`), if
+     the user wants that rule enforced.
+   - **The branch rule:** require those checks to pass before merging into `main`. That's a
+     setting only the user can change; give them the exact place (Settings → Rules or
+     Branches), checked against GitHub's current docs (principle 5).
+   Adding workflows changes the repo, so do it only after the user agrees. Pin third-party
+   actions to an exact commit, not a tag that can move.
 
 ## Plan template
 

@@ -131,6 +131,20 @@ plugin's own `NOTICE` says what was adapted.
 Read more: `upstream/department-of-internal-arguments/docs/what-and-why.md` and
 `upstream/scrum-around-and-find-out/docs/why.md`.
 
+## Checks on every pull request
+
+The `Checks` workflow runs automatically on GitHub:
+
+| Check | Fails when |
+|---|---|
+| `quick-reference` | A skill was added or renamed without updating the quick reference, or its version stamp is wrong |
+| `repo` | Plugin files changed without a version bump; a skill or agent is malformed or refers to a missing skill; `upstream/` was edited without updating `UPSTREAM.md`; a link points to a missing file |
+| `secrets` | A key, token or password shows up in the commits (gitleaks) |
+
+Run the first two yourself with `python3 scripts/check-quick-reference.py` and
+`python3 scripts/check-repo.py`. To **require** them before merging, add a rule for `main` under
+the repo's **Settings → Rules** (or **Branches**) that requires these three checks to pass.
+
 ## Keeping things up to date
 
 - **Upstream copies:** `scripts/update-upstream.sh`, then review `git diff`, update
