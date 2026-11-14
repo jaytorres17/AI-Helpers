@@ -22,3 +22,4 @@ when they do.
 ## Files
 - [claude-plugins.md](claude-plugins.md): installing, updating and inspecting Claude plugins
 - [claude-cloud-sessions.md](claude-cloud-sessions.md): Claude Code cloud sessions
+- [github-actions.md](github-actions.md): GitHub Actions workflows and the checks in this repo
