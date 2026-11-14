@@ -10,13 +10,12 @@ Checks:
                       skill's frontmatter name matches its folder and has a
                       description; every agent has a name and description and
                       only refers to skills that exist
-  3. upstream       - files under upstream/ changed since BASE, so UPSTREAM.md
-                      must have changed too (the copies are never hand-edited)
-  4. links          - relative links in Markdown files outside upstream/ point
-                      at files that exist
+  3. links          - relative links in Markdown files point at files that exist
 
-BASE defaults to origin/main. Checks 1 and 3 need git history; they are
-skipped (with a note) when BASE can't be found. Exit 0 = all pass, 1 = a
+(Upstream projects are links, not copies; scripts/upstream.py checks their pins.)
+
+BASE defaults to origin/main. Check 1 needs git history; it is skipped (with a
+loud note) when BASE can't be found. Exit 0 = all pass, 1 = a
 check failed.
 """
 import argparse
@@ -64,11 +63,11 @@ def frontmatter(path):
     return fields, text[m.end():]
 
 
-def check_version_and_upstream(base):
+def check_version(base):
     result = changed_files(base)
     if result is None:
-        notes.append(f"SKIPPED version-bump and upstream checks: no base to compare with ('{base}' not found). "
-                     "This is expected on manual and scheduled runs; on a pull request it means those checks did not run.")
+        notes.append(f"SKIPPED the version-bump check: no base to compare with ('{base}' not found). "
+                     "This is expected on manual and scheduled runs; on a pull request it means that check did not run.")
         return
     merge_base, files = result
     plugin_files = [f for f in files if f.startswith("plugins/ai-helpers/")]
@@ -83,12 +82,6 @@ def check_version_and_upstream(base):
                     f"{old_version} to {new_version}; it must go up. Bump it in "
                     "plugins/ai-helpers/.claude-plugin/plugin.json"
                 )
-    upstream_files = [f for f in files if f.startswith("upstream/")]
-    if upstream_files and "UPSTREAM.md" not in files:
-        problems.append(
-            f"upstream: {len(upstream_files)} file(s) under upstream/ changed but UPSTREAM.md "
-            "didn't; refresh with scripts/update-upstream.sh and record the commit"
-        )
 
 
 def check_plugin_shape():
@@ -150,8 +143,6 @@ def check_links():
     if not tracked:  # not a git checkout: fall back to the filesystem
         tracked = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*.md")]
     for rel in tracked:
-        if rel.startswith("upstream/"):
-            continue
         path = ROOT / rel
         if not path.is_file():
             continue
@@ -169,7 +160,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="origin/main")
     args = parser.parse_args()
-    check_version_and_upstream(args.base)
+    check_version(args.base)
     check_plugin_shape()
     check_links()
     for n in notes:
@@ -182,9 +173,9 @@ def main():
             print("  - " + p)
         sys.exit(1)
     if notes:
-        print("Repo checks passed: plugin shape, links. Version bump and upstream were SKIPPED (see note).")
+        print("Repo checks passed: plugin shape, links. Version bump was SKIPPED (see note).")
     else:
-        print("Repo checks passed: version bump, plugin shape, upstream, links.")
+        print("Repo checks passed: version bump, plugin shape, links.")
 
 
 if __name__ == "__main__":

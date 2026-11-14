@@ -39,7 +39,8 @@ tell what was asked, stop and say so. Don't guess.
 ## Checklists by type
 - **Code:** run the project's full test/lint command and report the exit code; try bad and edge
   inputs; for each claimed fix, undo it and confirm a test fails, then restore it. For deeper code
-  review, the DoIA `reviewer` role in `upstream/` is the full version.
+  review, the [DoIA `reviewer` role](https://github.com/ChiefGyk3D/department-of-internal-arguments/blob/main/roles/reviewer.md)
+  is the full version.
 - **Plan:** every milestone has an observable "done means", an owner and a date; dependencies
   are in a possible order; estimates fit the deadline; risks have mitigations; decisions reserved
   for the human aren't quietly made.
