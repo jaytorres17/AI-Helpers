@@ -5,8 +5,8 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 
 1. **The `ai-helpers` plugin** (`plugins/ai-helpers/`): my own general-purpose personas and
    working principles, adapted from the projects below. **This is what I install everywhere.**
-2. **Pinned copies of two open-source projects** (`upstream/`) whose methodology the plugin
-   is based on. They're kept for reference and for the deeper code-only roles.
+2. **Links to two open-source projects** whose methodology the plugin is based on
+   ([DoIA](https://github.com/ChiefGyk3D/department-of-internal-arguments) and [SAFO](https://github.com/ChiefGyk3D/scrum-around-and-find-out)), with the commit each was last reviewed at, in `UPSTREAM.md`.
 
 ## What's in here
 
@@ -18,9 +18,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 | `PROJECT_STATUS.md` | Where this project stands: goal, status, next actions, decisions, risks. Claude updates it at the end of each work session. |
 | `lessons/` | The lessons home: one file per tool or topic, for things that took real effort to figure out. Project-only lessons go in that project's `PROJECT_STATUS.md`. |
 | `templates/global-instructions.md` | A short paste-in version of the principles for places that can't install plugins (claude.ai preferences, ChatGPT, Copilot, `~/.claude/CLAUDE.md`). |
-| `upstream/department-of-internal-arguments/` | **DoIA**: deep code-focused agent roles, 18 topic packs, policies and templates. |
-| `upstream/scrum-around-and-find-out/` | **SAFO**: GitHub Project board as code, agent routing, playbook. Optional for later. |
-| `UPSTREAM.md` · `scripts/update-upstream.sh` | Which upstream commits are copied, the licenses, and how to refresh them. |
+| `UPSTREAM.md` · `scripts/upstream.py` | Links to the two upstream projects, the commit each was last reviewed at, their licenses, and the script that checks for anything new. |
 
 ## The personas
 
@@ -39,8 +37,8 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 
 In Claude Code the four bold personas are also **agents** (subagents) that load their skill, so
 you can say *"have the reviewer agent check this plan"* and it runs in its own context. For
-writing code, the main session (or DoIA's `implementer` in `upstream/`) does the work and the
-ai-helpers reviewer checks it.
+writing code, the main session (or DoIA's [`implementer`](https://github.com/ChiefGyk3D/department-of-internal-arguments/blob/main/roles/implementer.md)
+role) does the work and the ai-helpers reviewer checks it.
 
 ### The principles in one breath
 Check where things stand → brief first → separate doing from checking → done means verified →
@@ -116,21 +114,23 @@ Paste `templates/global-instructions.md` into the tool's custom instructions.
 
 ## The upstream projects
 
-Both are by ChiefGyk3D under Apache-2.0. Their `LICENSE` and `NOTICE` files are kept, and the
-plugin's own `NOTICE` says what was adapted.
+Both are by ChiefGyk3D under Apache-2.0. This repo links to them rather than keeping copies;
+the plugin's `NOTICE` says what was adapted, and `UPSTREAM.md` records the commit last reviewed.
 
-- **DoIA**, for deeper code work: install its code roles and packs into a project.
+- **[DoIA](https://github.com/ChiefGyk3D/department-of-internal-arguments)**, for deeper code work: clone it on your own computer, read the script, then
+  install its code roles and packs into a project.
   ```sh
-  cd upstream/department-of-internal-arguments
+  git clone https://github.com/ChiefGyk3D/department-of-internal-arguments.git
+  cd department-of-internal-arguments
   python3 scripts/install.py --target /path/to/project --adapter claude --pack web-quality          # preview
   python3 scripts/install.py --target /path/to/project --adapter claude --pack web-quality --apply  # install
   ```
   `--target ~/.claude --layout user` installs it for all projects instead. You need Python 3.11+.
   Start small: `implementer` and `reviewer` and one pack.
-- **SAFO**: come back to it once several projects need one shared board and agent routing.
+- **[SAFO](https://github.com/ChiefGyk3D/scrum-around-and-find-out)**: come back to it once several projects need one shared board and agent routing.
 
-Read more: `upstream/department-of-internal-arguments/docs/what-and-why.md` and
-`upstream/scrum-around-and-find-out/docs/why.md`.
+Read more: [DoIA: what and why](https://github.com/ChiefGyk3D/department-of-internal-arguments/blob/main/docs/what-and-why.md) and
+[SAFO: why](https://github.com/ChiefGyk3D/scrum-around-and-find-out/blob/main/docs/why.md).
 
 ## Checks on every pull request
 
@@ -139,26 +139,26 @@ The `Checks` workflow runs automatically on GitHub:
 | Check | Fails when |
 |---|---|
 | `quick-reference` | A skill was added, renamed or **changed** since the quick reference was last reviewed, its version stamp is wrong, or the page was edited without updating its build ID. The build ID in the page's footer tells you whether the published page matches the repo |
-| `repo` | Plugin files changed without a version bump; a skill or agent is malformed or refers to a missing skill; `upstream/` was edited without updating `UPSTREAM.md`; a link points to a missing file |
-| `verify` (Upstream copies) | A file under `upstream/` doesn't match its pinned commit exactly. Runs on pull requests that touch them and monthly |
-| `secrets` | A key, token or password shows up (gitleaks). It scans each pull request's commits, plus the **whole history** every Monday and whenever you press **Run workflow** on the Actions tab |
+| `repo` | Plugin files changed without the version going up; a skill or agent is malformed or refers to a missing skill; a link points to a missing file |
+| `secrets` | A key, token or password shows up (gitleaks). It scans each pull request's commits, plus the **whole history** every Monday and whenever you press **Run workflow** on the Actions tab. The check's summary page shows **how many commits were in range**, and the check fails if that's 0 |
+| `pins` (Upstream) | A commit recorded in `UPSTREAM.md` doesn't exist upstream. Runs on pull requests that change it, and monthly |
 
 Run the first two yourself with `python3 scripts/check-quick-reference.py` and
 `python3 scripts/check-repo.py`. **These checks are advisory here:** GitHub Free can't require
 checks on a private repo (no rulesets or branch protection without a paid plan or a public
 repo), so a pull request can still be merged while red. The rule is a habit instead: **never
 merge on red.** If the repo becomes public or moves to a paid plan, add a rule for `main` under
-**Settings → Rules** requiring `quick-reference`, `repo` and `secrets` (`verify` only runs when
-`upstream/` changes, so leave it optional).
+**Settings → Rules** requiring `quick-reference`, `repo` and `secrets` (`pins` only runs when
+`UPSTREAM.md` changes, so leave it optional).
 
 ## Keeping things up to date
 
-- **Upstream copies:** on the 1st of each month, the **Upstream copies** workflow checks
-  whether DoIA or SAFO has new commits. If so, the run fails (so GitHub notifies you) and its
-  summary lists the new commits. Then ask Claude to *"update the upstream copies"*: it runs
-  `scripts/update-upstream.sh` (which also records the new commit in `UPSTREAM.md`), reviews the
-  changes, and tells you whether anything is worth adopting into the plugin. Updating the copies
-  never changes the plugin by itself. You can run the check any time from **Actions → Upstream
-  copies → Run workflow**, or locally with `python3 scripts/upstream.py status`.
+- **Upstream projects:** on the 1st of each month, the **Upstream** workflow checks whether DoIA
+  or SAFO has new commits since the one we last reviewed. If so, the run fails (so GitHub
+  notifies you) and its summary lists the new commits with a compare link. Then ask Claude to
+  *"review the upstream changes"*: it reads what changed, tells you whether anything is worth
+  adopting into the plugin, and records the new reviewed commit in `UPSTREAM.md`. Recording a
+  review never changes the plugin by itself. Run the check any time from **Actions → Upstream →
+  Run workflow**, or locally with `python3 scripts/upstream.py status`.
 - **The plugin:** edit the skills, bump `version` in `plugins/ai-helpers/.claude-plugin/plugin.json`,
   and check with `claude plugin validate plugins/ai-helpers`.

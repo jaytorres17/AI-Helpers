@@ -48,3 +48,28 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: false
+      # Shows how many commits the scan covered, on the check's summary page, and fails if 0,
+      # so a green check can't mean "scanned nothing". It counts the commits in the range the
+      # scan uses (gitleaks' own count is in the step log above, as "N commits scanned").
+      - name: Commits in the scan's range
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            n=$(git rev-list --count --no-merges "$BASE_SHA..$HEAD_SHA")
+            scope="this pull request's commits"
+          else
+            n=$(git rev-list --count --no-merges --all)
+            scope="the whole history"
+          fi
+          echo "commits in range: $n ($scope)"
+          {
+            echo "### Secret scan: $n commit(s) in range"
+            echo "Scope: $scope. No leaks means gitleaks found nothing in these commits."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::The secret scan's range has 0 commits, so it checked nothing."
+            exit 1
+          fi

@@ -14,5 +14,5 @@ Copyright 2026 ChiefGyk3D, licensed under the Apache License, Version 2.0.
 
 Changes: the material was rewritten and generalized from code work to any work (project
 planning, documents, research and scheduled tasks); the planner and scheduled-task skills
-are new. Full copies of both originals, with their LICENSE and NOTICE files, are in
-upstream/ in this repository.
+are new. The originals are at the links above; UPSTREAM.md in this repository records the
+commit each was last reviewed at.

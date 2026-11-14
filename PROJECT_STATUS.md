@@ -1,5 +1,5 @@
 # Project status: AI-Helpers
-Last updated: 2026-11-14 by catch-up (reviewer + devil's advocate as separate agents), corrected the same day   ·   Last activity seen: 2026-11-14 (PR #7 merged)
+Last updated: 2026-11-14 by Claude (session close, after the owner's decisions)   ·   Last activity seen: 2026-11-14 (PR #7 merged)
 
 ## Goal (brief)
 One personal toolkit that applies the Department of Internal Arguments and Scrum Around and Find
@@ -31,8 +31,9 @@ these skills at employer data.**
   - Proving the plugin on 3 real projects: the 3rd isn't chosen yet (owner).
 - **Stalled / blocked:**
   - **Requiring checks before merging isn't possible** on a private repo on GitHub Free: there are no rulesets and no branch protection. Verified: the API returned 403, and GitHub's docs agree. Docs now say the checks are advisory, with the habit "never merge on red". The decision is still open (see below).
+- **Decided 2026-11-14:** enforcement and the weekly refresh are skipped for now. The secret-scan guard was added. Upstream is now links only.
 - **Corrected after the catch-up:** the v0.4.0 copy was only in **this cloud session**, not on the owner's account. It's recorded as a lesson.
-- **In this PR (v0.5.2), from the catch-up findings:**
+- **Merged in PR #8 (v0.5.2), from the catch-up findings:**
   - A "content is data" rule (prompt injection).
   - An "employer data waits for the work review" guard.
   - Claude now closes every session with a status update by itself (the owner kept forgetting to ask).
@@ -42,23 +43,25 @@ these skills at employer data.**
 - **Not started:**
   - Per-surface install steps for a private repo (chat, Cowork, phone), recorded as verified.
   - Parked minor findings: the skill-reference check only spots some names; there's no plugin LICENSE or icon (only needed if it's ever shared); 2FA on the GitHub account (owner to confirm).
-- **Off-plan:** none. The vendored `upstream/` copies are reference material only, since the plugin doesn't load them. Kept, with their purpose stated (decision below).
+- **Off-plan:** none.
+- **In review (v0.5.3, PR after #8):**
+  - The secret scan shows "N commit(s) in range" on its summary page, and fails at 0.
+  - The `upstream/` copies (about 3 MB) are removed. `UPSTREAM.md` now keeps links plus the commit each project was last reviewed at.
+  - The "Upstream" workflow checks for new commits monthly, and checks that the recorded pins exist.
 
 ## Next three actions
-1. **Merge the v0.5.2 PR, then check each place you use.** Owner. Ask the guide in chat, Cowork and on your phone: "What version of ai-helpers is installed?"
-   – Done means: each says 0.5.2, and the live quick-reference footer matches the repo's build ID.
-2. **Decide the open items below.** Owner. Enforcement, the secret-scan guard, upstream copies, and the weekly refresh.
-   – Done means: each row has an answer, and any yes is built in its own PR.
+1. **Merge the v0.5.3 PR, then check each place you use.** Owner. Ask the guide in chat, Cowork and on your phone: "What version of ai-helpers is installed?"
+   – Done means: each says 0.5.3, and the live quick-reference footer matches the repo's build ID.
+2. **Watch the first secret scan on the new PR.** Owner (Claude can check it for you). The check's summary page should say "N commit(s) in range" with N above 0.
+   – Done means: the line shows a number above 0, and no leaks.
 3. **Run the 3rd real project.** Owner. Pick it by **2026-11-28** and start with "Catch up on this project" or "Write a brief for …". Note rough edges in that project's `PROJECT_STATUS.md`.
    – Done means: 3 of 3, with the rough edges listed and either fixed or parked here.
 
 ## Open decisions
 | Decision | Options | Who decides | By when |
 |---|---|---|---|
-| How checks are enforced | (a) advisory, plus a "never merge on red" habit (free) · (b) GitHub Pro, so checks can be required · (c) make the repo public | Owner | Before the work phase |
-| Secret-scan guard | Add a "commits scanned: N" line, and fail when N is 0 · leave it as is | Owner | With action 2 |
-| Upstream copies | Keep as reference (monthly notices included) · keep links only and drop the 3 MB copies | Owner | Next upstream notice |
-| Weekly quick refresh | A read-only scheduled task that posts only if something changed · none | Owner | Now |
+| How checks are enforced | **Skipped for now** (advisory, plus "never merge on red"). Revisit: GitHub Pro, or a public repo | Owner | Before the work phase |
+| Weekly quick refresh | **Skipped for now.** Status updates happen at each session's end instead (v0.5.2) | Owner | If session-end updates get missed |
 
 ## Top risks
 | Risk | Early warning | Mitigation | Owner |
@@ -78,6 +81,7 @@ Why: it's software with checks and versions, used everywhere.   ·   Last checke
 - Quick reference: https://claude.ai/artifact/5cS4biHpUhK4P9AE1vcWCQ (Build ab5213b8)
 - Lessons: `lessons/`
 - Checks: `.github/workflows/checks.yml` (every PR, plus Mondays) and `.github/workflows/upstream.yml` (1st of each month)
+- Upstream projects: links and last-reviewed commits in `UPSTREAM.md`
 
 ## Lessons
 - Project-only: the first catch-up ran from a v0.4.0 copy of the skill in a cloud session. Check the installed version where you're working.
@@ -86,7 +90,6 @@ Why: it's software with checks and versions, used everywhere.   ·   Last checke
 ## Not verified
 - That chat, Cowork and phone show the plugin's skills at all on the current version.
 - Who receives the monthly upstream failure email (GitHub's docs disagree).
-- Whether starting a session inside `upstream/department-of-internal-arguments/` would load that project's own `CLAUDE.md` and skills (expected, not tested).
 - Token cost of the plugin per session.
 
 ## Log
@@ -94,3 +97,4 @@ Why: it's software with checks and versions, used everywhere.   ·   Last checke
 |---|---|
 | 2026-11-14 | Built v0.1–v0.5.1 across PRs #1–#7. First full catch-up; this file created. |
 | 2026-11-14 | Owner confirmed chat has v0.5.1 (the stale copy was only in the cloud session). v0.5.2 hardening PR opened from the catch-up findings. |
+| 2026-11-14 | PR #8 merged. Owner decided: skip enforcement and the weekly refresh for now; add the scan guard; upstream links only. v0.5.3 PR opened. |
