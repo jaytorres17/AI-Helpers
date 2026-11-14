@@ -1,11 +1,15 @@
 name: Checks
-# Runs on every pull request and every push to main.
+# Runs on every pull request and every push to main. The secret scan also runs a full-history
+# scan every Monday and whenever you press "Run workflow" on the Actions tab.
 # To make these required before merging: Settings > Rules (or Branches) > add a rule for main
 # that requires the "quick-reference", "repo" and "secrets" checks to pass.
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 13 * * 1" # Mondays 13:17 UTC
 permissions:
   contents: read
 
@@ -13,13 +17,13 @@ jobs:
   quick-reference:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
       - run: python3 scripts/check-quick-reference.py
 
   repo:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
           fetch-depth: 0
       - name: Version bump, plugin shape, upstream copies, links
@@ -28,9 +32,16 @@ jobs:
         run: python3 scripts/check-repo.py --base "$BASE"
 
   secrets:
+    # gitleaks-action scans a pull request's commits (it needs to read the pull request), and the
+    # whole history on manual and scheduled runs. It is skipped on pushes: its push mode skips
+    # merge commits, so a merged pull request would scan 0 commits and still pass.
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
           fetch-depth: 0
       - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9

@@ -139,7 +139,7 @@ The `Checks` workflow runs automatically on GitHub:
 |---|---|
 | `quick-reference` | A skill was added or renamed without updating the quick reference, or its version stamp is wrong |
 | `repo` | Plugin files changed without a version bump; a skill or agent is malformed or refers to a missing skill; `upstream/` was edited without updating `UPSTREAM.md`; a link points to a missing file |
-| `secrets` | A key, token or password shows up in the commits (gitleaks) |
+| `secrets` | A key, token or password shows up (gitleaks). It scans each pull request's commits, plus the **whole history** every Monday and whenever you press **Run workflow** on the Actions tab |
 
 Run the first two yourself with `python3 scripts/check-quick-reference.py` and
 `python3 scripts/check-repo.py`. To **require** them before merging, add a rule for `main` under
