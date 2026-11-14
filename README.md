@@ -22,6 +22,14 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 
 ## The personas
 
+**Skills, personas and agents.** A *skill* is a packaged set of instructions Claude loads when
+it's needed; every item below is one, and skills work on every Claude surface. Some skills are
+*personas*: roles with their own point of view and limits (planner, reviewer, devil's advocate,
+researcher, scheduler). The others are procedures (`write-brief`, `catch-up-project`,
+`check-setup`), the rules (`working-principles`) or help (`guide`). An *agent* is a Claude Code
+feature: a persona run as a separate helper with its own memory and tools, so its check is
+independent. Four personas have one.
+
 | Skill | Persona | Use it for | Code | Planning | Docs / research | Scheduled tasks |
 |---|---|---|:-:|:-:|:-:|:-:|
 | `guide` | – | Help on ai-helpers itself: what's installed now, what to type, and whether the quick reference is current | ✓ | ✓ | ✓ | ✓ |
