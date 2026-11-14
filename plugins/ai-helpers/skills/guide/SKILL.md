@@ -37,5 +37,12 @@ gives you that version, compare it with the installed version and skill list:
 - **Different:** say which skills are new, renamed or missing on the page, and suggest
   updating the page. The source lives in the AI-Helpers repo at `docs/quick-reference.html`.
 
+The page's footer also shows a **build ID** ("Build xxxxxxxx"), which identifies that exact
+version of the page. If you can read the repo (Claude Code, or a session with the repo), run
+`python3 scripts/check-quick-reference.py` or read the build ID in `docs/quick-reference.html`'s
+footer and compare it with the one the user sees. Same ID means the published page is current;
+a different one means it needs republishing. If you can't reach the repo, say so and tell the
+user where to look instead of guessing.
+
 ## Output
 Plain, short answers. Don't use the full report header unless the user asks for it.
