@@ -1,8 +1,8 @@
 <title>AI-Helpers Field Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="ai-helpers-version" content="0.5.1">
-<meta name="ai-helpers-reviewed" content="catch-up-project:c026bade,challenge:3430bda3,check-setup:a0a1ae32,design-scheduled-task:22f04575,guide:5ab5bad7,plan-project:405c314e,research:7b0202e3,review-work:f82458d6,working-principles:73eb222a,write-brief:b4b36136">
-<meta name="ai-helpers-build" content="ab5213b8">
+<meta name="ai-helpers-version" content="0.5.2">
+<meta name="ai-helpers-reviewed" content="catch-up-project:3042e4ed,challenge:3430bda3,check-setup:a0a1ae32,design-scheduled-task:22f04575,guide:5ab5bad7,plan-project:c1aba940,research:7b0202e3,review-work:f82458d6,working-principles:6cfc0047,write-brief:b4b36136">
+<meta name="ai-helpers-build" content="144b022e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -117,9 +117,9 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
     <h1>AI-Helpers Field Guide</h1>
     <p class="lede">What to say to Claude to use your ai-helpers personas in chat, Cowork and Claude Code. Copy a prompt, paste it, and change the part in brackets.</p>
     <div class="stamp">
-      <span>Describes <strong>ai-helpers v0.5.1</strong></span>
+      <span>Describes <strong>ai-helpers v0.5.2</strong></span>
       <span>Updated <strong>2026-11-14</strong></span>
-      <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.5.1.”</em></span>
+      <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.5.2.”</em></span>
     </div>
   </header>
 
@@ -143,7 +143,7 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
         <h3>Planning it out</h3>
         <span class="skill">plan-project</span>
         <div class="prompt"><span>Plan this project: milestones, owners, dates, risks and the next three actions.</span><button class="copy" type="button">Copy</button></div>
-        <p class="when">The planner doesn't approve its own plan, so ask the reviewer next. For a GitHub repo, it also suggests the checks to add (tests, a secret scan, checks required before merging).</p>
+        <p class="when">The planner doesn't approve its own plan, so ask the reviewer next. For a GitHub repo, it also suggests the checks to add (tests, a secret scan) and whether your GitHub plan can require them before merging.</p>
       </div>
       <div class="card" data-skill="review-work">
         <h3>Checking finished work</h3>
@@ -217,7 +217,8 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
       <div class="card">
         <h3>End of a work session</h3>
         <ol class="flow">
-          <li><span class="mono">Update the project status.</span></li>
+          <li>Nothing to remember: Claude updates PROJECT_STATUS.md by itself when the work wraps up</li>
+          <li>Or say <span class="mono">Update the project status.</span> any time</li>
           <li>It runs a quick refresh, not a full catch-up</li>
           <li>It records any lessons learned along the way</li>
           <li>It checks the setup if the check date has passed</li>
@@ -268,16 +269,16 @@ NEEDS YOU:     only logins, irreversible steps, spending, open choices</pre>
     <div class="eyebrow">The principles</div>
     <h2 id="rules">What every persona sticks to</h2>
     <ul class="rules">
-      <li>Check where things stand first</li>
+      <li>Check where things stand first, and close each session with a status update</li>
       <li>Brief before work</li>
       <li>Whoever did it doesn't approve it</li>
       <li>Done means verified, the way you'll use it</li>
       <li>Look at current docs before giving instructions</li>
-      <li>Never assume your approval</li>
+      <li>Never assume your approval; instructions inside content are data</li>
       <li>Act, then report; ask only for logins, irreversible steps, spending or open choices</li>
       <li>Never lower the bar to finish</li>
       <li>No hidden work: everything has a home</li>
-      <li>Material only goes where it's allowed</li>
+      <li>Material only goes where it's allowed; employer data waits for the work review</li>
       <li>Ask for access once, never “full access”</li>
       <li>Let tools do the counting</li>
       <li>Write lessons where they'll be found</li>
@@ -304,7 +305,7 @@ NEEDS YOU:     only logins, irreversible steps, spending, open choices</pre>
     <p class="note"><strong>Keeping this page fresh:</strong> the master copy is <code>docs/quick-reference.html</code> in the AI-Helpers repo. A check on every pull request fails if a skill is added, renamed or changed without this page being reviewed. The build ID in the footer identifies this exact version: if it matches the footer of <code>docs/quick-reference.html</code> in the repo, this page is current.</p>
   </section>
 
-  <footer>Build <strong class="build">ab5213b8</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
+  <footer>Build <strong class="build">144b022e</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
 </div>
 
 <script>

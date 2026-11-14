@@ -29,3 +29,12 @@
   give the Claude GitHub App access when adding a private repo as a marketplace.
 - **Rule now:** when adding the marketplace, approve the GitHub connection for that repo; on
   your own computer, make sure `gh auth login` or Git sign-in works.
+
+### A cloud session can load an older copy of the plugin (2026-11-14)
+- **What happened:** after v0.5.1 was merged, a claude.ai/code cloud session still loaded
+  ai-helpers **0.4.0** (even after the session restarted), while Claude chat on the same account
+  reported **0.5.1**.
+- **How confirmed:** verified: the session's synced `plugin.json` said 0.4.0, and the owner
+  asked the guide skill in chat, which said 0.5.1 (2026-11-14).
+- **Rule now:** "installed" isn't one thing. Ask the `guide` skill "what version of ai-helpers is
+  installed?" in the place you're about to work, and start a new cloud session if it's behind.

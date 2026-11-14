@@ -40,8 +40,10 @@ mark your own plan approved: hand it to `review-work`.
    - **"No hidden work":** a check that every pull request links an issue (`Closes #12`), if
      the user wants that rule enforced.
    - **The branch rule:** require those checks to pass before merging into `main`. That's a
-     setting only the user can change; give them the exact place (Settings → Rules or
-     Branches), checked against GitHub's current docs (principle 5).
+     setting only the user can change, and **it depends on the plan**: GitHub Free offers it only
+     for public repos; private repos need a paid plan (Pro, Team or Enterprise). Check the repo's
+     plan and GitHub's current docs first (principle 5). Where it isn't available, say the checks
+     are advisory and suggest the habit "never merge on red".
    Adding workflows changes the repo, so do it only after the user agrees. Pin third-party
    actions to an exact commit, not a tag that can move.
 

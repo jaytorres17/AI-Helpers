@@ -90,7 +90,9 @@ answer and the next check date in the status file's *Setup* section. Offer a mov
 make one without the user's OK.
 
 ### 8. Keep it current
-- Tell the user: *"At the end of each work session, ask me to update the project status."*
+- Tell the user that from now on, Claude updates `PROJECT_STATUS.md` by itself at the end of
+  each work session (principle 1), so they don't need to remember to ask. They can still say
+  *"update the project status"* at any time.
 - Offer a weekly scheduled quick refresh using `design-scheduled-task`. It's read-only, posts a
   short summary only if something changed, and is scheduled only after they approve it.
 
