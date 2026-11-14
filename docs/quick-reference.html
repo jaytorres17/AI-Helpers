@@ -1,6 +1,8 @@
 <title>AI-Helpers Field Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="ai-helpers-version" content="0.5.0">
+<meta name="ai-helpers-version" content="0.5.1">
+<meta name="ai-helpers-reviewed" content="catch-up-project:c026bade,challenge:3430bda3,check-setup:a0a1ae32,design-scheduled-task:22f04575,guide:5ab5bad7,plan-project:405c314e,research:7b0202e3,review-work:f82458d6,working-principles:73eb222a,write-brief:b4b36136">
+<meta name="ai-helpers-build" content="ab5213b8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -115,9 +117,9 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
     <h1>AI-Helpers Field Guide</h1>
     <p class="lede">What to say to Claude to use your ai-helpers personas in chat, Cowork and Claude Code. Copy a prompt, paste it, and change the part in brackets.</p>
     <div class="stamp">
-      <span>Describes <strong>ai-helpers v0.5.0</strong></span>
+      <span>Describes <strong>ai-helpers v0.5.1</strong></span>
       <span>Updated <strong>2026-11-14</strong></span>
-      <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.5.0.”</em></span>
+      <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.5.1.”</em></span>
     </div>
   </header>
 
@@ -135,13 +137,13 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
         <h3>Starting something new</h3>
         <span class="skill">write-brief</span>
         <div class="prompt"><span>Write a brief for [what I want to do] before we start.</span><button class="copy" type="button">Copy</button></div>
-        <p class="when">It pins down the goal, what's in and out, what “done” means, and when to stop and ask.</p>
+        <p class="when">It pins down the goal, what's in and out, what “done” means, and when to stop and ask. For work in a GitHub repo, it also asks which automatic checks guard it.</p>
       </div>
       <div class="card" data-skill="plan-project">
         <h3>Planning it out</h3>
         <span class="skill">plan-project</span>
         <div class="prompt"><span>Plan this project: milestones, owners, dates, risks and the next three actions.</span><button class="copy" type="button">Copy</button></div>
-        <p class="when">The planner doesn't approve its own plan, so ask the reviewer next.</p>
+        <p class="when">The planner doesn't approve its own plan, so ask the reviewer next. For a GitHub repo, it also suggests the checks to add (tests, a secret scan, checks required before merging).</p>
       </div>
       <div class="card" data-skill="review-work">
         <h3>Checking finished work</h3>
@@ -299,10 +301,10 @@ NEEDS YOU:     only logins, irreversible steps, spending, open choices</pre>
         <p class="when">Check with <code>claude plugin list</code> or <code>claude plugin details ai-helpers</code>.</p>
       </div>
     </div>
-    <p class="note"><strong>Keeping this page fresh:</strong> the master copy is <code>docs/quick-reference.html</code> in the AI-Helpers repo. A check on every pull request fails if a skill is added or renamed without updating this page or its version stamp.</p>
+    <p class="note"><strong>Keeping this page fresh:</strong> the master copy is <code>docs/quick-reference.html</code> in the AI-Helpers repo. A check on every pull request fails if a skill is added, renamed or changed without this page being reviewed. The build ID in the footer identifies this exact version: if it matches the footer of <code>docs/quick-reference.html</code> in the repo, this page is current.</p>
   </section>
 
-  <footer>Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
+  <footer>Build <strong class="build">ab5213b8</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
 </div>
 
 <script>

@@ -8,6 +8,9 @@ edit those by hand; use `scripts/update-upstream.sh`).
 1. Edit the skills or agents, then bump `version` in `plugins/ai-helpers/.claude-plugin/plugin.json`.
 2. Update `docs/quick-reference.html`: one card per skill (`data-skill="<name>"`), the
    `ai-helpers-version` meta tag, the visible "ai-helpers vX.Y.Z" stamp, and the "Updated" date.
+   **Read every changed skill** and update its card if what it does changed, even when its
+   name and the version didn't. Then run `python3 scripts/check-quick-reference.py --stamp`,
+   which records the skills as reviewed and sets the page's build ID.
 3. Run the checks:
    - `python3 scripts/check-quick-reference.py` (must print "current")
    - `python3 scripts/check-repo.py` (version bump, plugin shape, upstream copies, links)
@@ -15,7 +18,9 @@ edit those by hand; use `scripts/update-upstream.sh`).
 4. **Republish the quick-reference artifact to the same link**, from `docs/quick-reference.html`:
    https://claude.ai/artifact/5cS4biHpUhK4P9AE1vcWCQ
    Read it first with the Artifact tool's `read` action, then publish with that `url`. Don't
-   create a new artifact, because the user has bookmarked this link.
+   create a new artifact, because the user has bookmarked this link. **Then read it back and
+   confirm the live footer shows the same "Build xxxxxxxx" as the repo file.** A successful
+   publish call isn't proof (principle 4).
 5. Update the README if what a skill does has changed.
 
 ## When asked to "update the upstream copies"

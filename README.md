@@ -137,7 +137,7 @@ The `Checks` workflow runs automatically on GitHub:
 
 | Check | Fails when |
 |---|---|
-| `quick-reference` | A skill was added or renamed without updating the quick reference, or its version stamp is wrong |
+| `quick-reference` | A skill was added, renamed or **changed** since the quick reference was last reviewed, its version stamp is wrong, or the page was edited without updating its build ID. The build ID in the page's footer tells you whether the published page matches the repo |
 | `repo` | Plugin files changed without a version bump; a skill or agent is malformed or refers to a missing skill; `upstream/` was edited without updating `UPSTREAM.md`; a link points to a missing file |
 | `verify` (Upstream copies) | A file under `upstream/` doesn't match its pinned commit exactly. Runs on pull requests that touch them and monthly |
 | `secrets` | A key, token or password shows up (gitleaks). It scans each pull request's commits, plus the **whole history** every Monday and whenever you press **Run workflow** on the Actions tab |
