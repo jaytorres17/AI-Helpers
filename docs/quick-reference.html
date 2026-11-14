@@ -1,6 +1,6 @@
 <title>AI-Helpers Field Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="ai-helpers-version" content="0.4.0">
+<meta name="ai-helpers-version" content="0.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -115,9 +115,9 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
     <h1>AI-Helpers Field Guide</h1>
     <p class="lede">What to say to Claude to use your ai-helpers personas in chat, Cowork and Claude Code. Copy a prompt, paste it, and change the part in brackets.</p>
     <div class="stamp">
-      <span>Describes <strong>ai-helpers v0.4.0</strong></span>
+      <span>Describes <strong>ai-helpers v0.5.0</strong></span>
       <span>Updated <strong>2026-11-14</strong></span>
-      <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.4.0.”</em></span>
+      <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.5.0.”</em></span>
     </div>
   </header>
 
@@ -217,6 +217,7 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
         <ol class="flow">
           <li><span class="mono">Update the project status.</span></li>
           <li>It runs a quick refresh, not a full catch-up</li>
+          <li>It records any lessons learned along the way</li>
           <li>It checks the setup if the check date has passed</li>
         </ol>
       </div>
@@ -244,14 +245,16 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
   <section aria-labelledby="report">
     <div class="eyebrow">Reading results</div>
     <h2 id="report">Every report ends the same way</h2>
-    <pre class="header">ROLE:          who did it
+    <pre class="header">RESULT:        what's true now, in one sentence
+ROLE:          who did it
 TASK:          what, with a link
 OUTCOME:       done | partial | blocked
 CHECKS:        each one pass | fail | not-run | n-a, and how
 CHANGED:       what was created or edited
 SOURCES:       what it's based on
 NOT VERIFIED:  what nobody checked  ← read this first
-NEEDS YOU:     your decisions and approvals</pre>
+LESSONS:       lessons recorded, and where
+NEEDS YOU:     only logins, irreversible steps, spending, open choices</pre>
     <div class="sev">
       <span class="pill b">blocking: fix before use</span>
       <span class="pill">important: fix soon</span>
@@ -266,15 +269,19 @@ NEEDS YOU:     your decisions and approvals</pre>
       <li>Check where things stand first</li>
       <li>Brief before work</li>
       <li>Whoever did it doesn't approve it</li>
-      <li>Check the real result and list what wasn't checked</li>
+      <li>Done means verified, the way you'll use it</li>
+      <li>Look at current docs before giving instructions</li>
       <li>Never assume your approval</li>
-      <li>Stop and ask rather than guess</li>
+      <li>Act, then report; ask only for logins, irreversible steps, spending or open choices</li>
       <li>Never lower the bar to finish</li>
       <li>No hidden work: everything has a home</li>
       <li>Material only goes where it's allowed</li>
+      <li>Ask for access once, never “full access”</li>
+      <li>Let tools do the counting</li>
+      <li>Write lessons where they'll be found</li>
       <li>Keep work in the right place</li>
       <li>Change one thing at a time</li>
-      <li>One report shape</li>
+      <li>One report shape, result first</li>
     </ul>
   </section>
 
@@ -295,7 +302,7 @@ NEEDS YOU:     your decisions and approvals</pre>
     <p class="note"><strong>Keeping this page fresh:</strong> the master copy is <code>docs/quick-reference.html</code> in the AI-Helpers repo. A check on every pull request fails if a skill is added or renamed without updating this page or its version stamp.</p>
   </section>
 
-  <footer>Built from the AI-Helpers repo. Personas adapted from Department of Internal Arguments by ChiefGyk3D (Apache-2.0).</footer>
+  <footer>Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
 </div>
 
 <script>

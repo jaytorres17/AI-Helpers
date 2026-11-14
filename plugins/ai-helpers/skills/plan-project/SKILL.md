@@ -28,7 +28,7 @@ mark your own plan approved: hand it to `review-work`.
 7. **Pick the review cadence.** Say when the plan is checked against reality (weekly, per
    milestone) and what triggers a re-plan. If the check-in should be automatic, offer a
    scheduled task (`design-scheduled-task`).
-8. **Make the work visible** (principle 7). Offer to turn tasks into issues, task-list items or
+8. **Make the work visible** (principle 9). Offer to turn tasks into issues, task-list items or
    calendar blocks, and do so only after the user agrees, because creating them in shared tools
    is a visible action.
 

@@ -24,7 +24,8 @@ then only with the user's OK. Tell the user that at the start.
 Read before asking. Gather everything the project has left behind that you can reach: files
 and folders, the repo (README, recent commits, branches, open and closed issues and pull
 requests), plans and notes, docs, task lists, calendar items, earlier chats or project
-knowledge, and scheduled tasks. Build a fact list where each item is **sourced** (with where you
+knowledge, scheduled tasks, and the **lessons** for the tools and services the project uses
+(the `lessons/` folder and memory, principle 13). Build a fact list where each item is **sourced** (with where you
 saw it and its date) or **inferred** (with your reasoning). Note the most recent activity date.
 
 ### 2. Reconstruct the brief (write-brief)
@@ -77,6 +78,11 @@ where the project lives: the repo root, the project folder, or pinned in the pro
 knowledge or notes. Offer to create issues or tasks for the next actions too, and only do so
 on a yes.
 
+### 7a. Record lessons
+Anything this catch-up took real effort to work out (a quirk, a missed step, a costly
+mistake) becomes a lesson: project-only lessons go in the status file's *Lessons* section,
+and lessons about a tool, service or vendor go in the lessons home (principle 13).
+
 ### 7b. Check the setup
 Run `check-setup` on the project as it now stands: is the place it lives (chat, Project,
 Cowork, scheduled task, Claude Code) still the right one, or should it move or split? Put the
@@ -100,6 +106,7 @@ re-check the sources themselves rather than relying on your own summary from ste
 3. Move items between buckets with evidence, tick off finished next actions, and add new findings.
 3b. If the *Setup* section's next check date has passed, or the `check-setup` signals show up,
    run `check-setup` and update that section.
+3c. Add any lessons learned since the last update (principle 13).
 4. If the goal itself seems to have changed, or the file is more than about a month old and
    much has happened, recommend a full catch-up instead.
 5. Show the updated file, then save it once the user agrees.
@@ -140,6 +147,10 @@ Why: <one line>   ·   Last checked: <date>   ·   Next check: <date or trigger>
 
 ## Where things live
 <links: repo, folders, docs, boards, calendars, scheduled tasks>
+
+## Lessons
+<project-only lessons: what happened · how confirmed · rule now; plus links to the
+lessons/ files for the tools this project uses>
 
 ## Not verified
 <what this status rests on but nobody has checked>
