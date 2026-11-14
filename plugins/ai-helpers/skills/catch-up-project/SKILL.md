@@ -77,6 +77,12 @@ where the project lives: the repo root, the project folder, or pinned in the pro
 knowledge or notes. Offer to create issues or tasks for the next actions too, and only do so
 on a yes.
 
+### 7b. Check the setup
+Run `check-setup` on the project as it now stands: is the place it lives (chat, Project,
+Cowork, scheduled task, Claude Code) still the right one, or should it move or split? Put the
+answer and the next check date in the status file's *Setup* section. Offer a move, but don't
+make one without the user's OK.
+
 ### 8. Keep it current
 - Tell the user: *"At the end of each work session, ask me to update the project status."*
 - Offer a weekly scheduled quick refresh using `design-scheduled-task`. It's read-only, posts a
@@ -92,6 +98,8 @@ re-check the sources themselves rather than relying on your own summary from ste
 1. Read `PROJECT_STATUS.md` first. Note its "last updated" date.
 2. Look only at what changed since then: new commits, files, issues, messages, calendar items.
 3. Move items between buckets with evidence, tick off finished next actions, and add new findings.
+3b. If the *Setup* section's next check date has passed, or the `check-setup` signals show up,
+   run `check-setup` and update that section.
 4. If the goal itself seems to have changed, or the file is more than about a month old and
    much has happened, recommend a full catch-up instead.
 5. Show the updated file, then save it once the user agrees.
@@ -125,6 +133,10 @@ Last updated: <date> by <person or persona>   ·   Last activity seen: <date>
 ## Top risks
 | Risk | Early warning | Mitigation | Owner |
 |---|---|---|---|
+
+## Setup
+Lives in: <chat | Claude Project | Cowork task | Cowork scheduled task | Claude Code | split: part → place>
+Why: <one line>   ·   Last checked: <date>   ·   Next check: <date or trigger>
 
 ## Where things live
 <links: repo, folders, docs, boards, calendars, scheduled tasks>

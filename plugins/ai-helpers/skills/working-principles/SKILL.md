@@ -63,6 +63,13 @@ otherwise.
 When improving a process, change one variable, see what happened, then change the next. Start
 with the smallest setup that works.
 
+## 9b. Keep the work in the right place
+Work drifts: a quick chat becomes a project, talking becomes doing, a one-off becomes a weekly
+habit. At checkpoints, watch for the signals in the `check-setup` skill (repeat visits,
+re-explaining context, a long conversation, talk turning into doing or building, a rhythm
+appearing). When they show up, flag it in one line and offer a setup check. At most once per
+session; never move anything without the user's OK.
+
 ## 10. One report shape
 Every persona ends with this header so results can be scanned and logged at a glance:
 

@@ -12,7 +12,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 
 | Path | What it is |
 |---|---|
-| `plugins/ai-helpers/` | The plugin: 8 skills and 4 agents (below). Works in Claude Code and Cowork. |
+| `plugins/ai-helpers/` | The plugin: 9 skills and 4 agents (below). Works in Claude Code and Cowork. |
 | `.claude-plugin/marketplace.json` | Makes this repo installable as a plugin marketplace. |
 | `templates/global-instructions.md` | A short paste-in version of the principles for places that can't install plugins (claude.ai preferences, ChatGPT, Copilot, `~/.claude/CLAUDE.md`). |
 | `upstream/department-of-internal-arguments/` | **DoIA**: deep code-focused agent roles, 18 topic packs, policies and templates. |
@@ -25,6 +25,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 |---|---|---|:-:|:-:|:-:|:-:|
 | `working-principles` | (shared rules) | Loaded by every persona: the 10 rules and the report header | ✓ | ✓ | ✓ | ✓ |
 | `catch-up-project` | (runs them all) | **Picking up a project already in progress:** inventory → reconstructed goal → status review → devil's advocate → research → re-plan from today → `PROJECT_STATUS.md` | ✓ | ✓ | ✓ | ✓ |
+| `check-setup` | – | **Is this in the right place?** Chat vs Claude Project vs Cowork task vs scheduled task vs Claude Code; recommends stay / move / split and hands over cleanly | ✓ | ✓ | ✓ | ✓ |
 | `write-brief` | – | Scoping any task before starting | ✓ | ✓ | ✓ | ✓ |
 | `plan-project` | **planner** | Milestones, owners, dates, risks, decisions, review cadence | ✓ | ✓ | ✓ | ✓ |
 | `review-work` | **reviewer** | Independent check against the brief: two verdicts plus findings | ✓ | ✓ | ✓ | ✓ |
@@ -57,6 +58,21 @@ Say *"catch up on this project"*. `catch-up-project` runs every persona in order
 After that, every session starts by reading `PROJECT_STATUS.md`. At the end of a session, say
 *"update the project status"*, which runs a quick refresh instead of the full catch-up. You can
 also schedule that refresh weekly. It's read-only and only posts when something changed.
+
+### Is this in the right place?
+Work often starts in a quick chat and grows. `check-setup` compares the work against each
+place (**chat** for one-offs, a **Claude Project** for ongoing thinking and writing, a
+**Cowork task** for multi-step doing with files and apps, a **Cowork scheduled task** for
+rhythms, **Claude Code** for software) and recommends *stay*, *move* or *split*. If you agree,
+it writes a handoff (`PROJECT_STATUS.md`) and tells you exactly how to start in the new place.
+
+It comes back around three ways:
+- **In chat:** when signs pile up (repeat visits, re-explaining, a long thread, talk turning
+  into doing or code, a rhythm appearing), Claude flags it in one line, at most once per session.
+- **On every catch-up and status refresh:** `PROJECT_STATUS.md` has a *Setup* section with
+  a next-check date.
+- **Monthly (optional):** a read-only scheduled task reviews the status files in one folder or
+  repo and lists *stay / consider moving / consider retiring*.
 
 ### A typical flow (new project)
 1. *"Write a brief for …"* → `write-brief`
