@@ -1,8 +1,8 @@
 name: Checks
 # Runs on every pull request and every push to main. The secret scan also runs a full-history
 # scan every Monday and whenever you press "Run workflow" on the Actions tab.
-# To make these required before merging: Settings > Rules (or Branches) > add a rule for main
-# that requires the "quick-reference", "repo" and "secrets" checks to pass.
+# These are advisory: GitHub Free can't require checks on a private repo. Never merge on red.
+# On a public repo or a paid plan: Settings > Rules > require "quick-reference", "repo", "secrets".
 on:
   pull_request:
   push:

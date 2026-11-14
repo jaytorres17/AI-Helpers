@@ -20,6 +20,7 @@ skipped (with a note) when BASE can't be found. Exit 0 = all pass, 1 = a
 check failed.
 """
 import argparse
+import os
 import json
 import re
 import subprocess
@@ -46,6 +47,10 @@ def changed_files(base):
     return merge_base, sorted(set(out))
 
 
+def as_tuple(version):
+    return tuple(int(part) if part.isdigit() else 0 for part in re.split(r"[.+-]", version)[:3])
+
+
 def frontmatter(path):
     text = path.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
@@ -62,7 +67,8 @@ def frontmatter(path):
 def check_version_and_upstream(base):
     result = changed_files(base)
     if result is None:
-        notes.append(f"version-bump and upstream checks skipped: '{base}' not found")
+        notes.append(f"SKIPPED version-bump and upstream checks: no base to compare with ('{base}' not found). "
+                     "This is expected on manual and scheduled runs; on a pull request it means those checks did not run.")
         return
     merge_base, files = result
     plugin_files = [f for f in files if f.startswith("plugins/ai-helpers/")]
@@ -71,10 +77,11 @@ def check_version_and_upstream(base):
         new_version = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text())["version"]
         if old.returncode == 0:
             old_version = json.loads(old.stdout)["version"]
-            if old_version == new_version:
+            if as_tuple(new_version) <= as_tuple(old_version):
                 problems.append(
-                    f"version bump: {len(plugin_files)} plugin file(s) changed but the version is "
-                    f"still {new_version}; bump it in plugins/ai-helpers/.claude-plugin/plugin.json"
+                    f"version bump: {len(plugin_files)} plugin file(s) changed but the version went from "
+                    f"{old_version} to {new_version}; it must go up. Bump it in "
+                    "plugins/ai-helpers/.claude-plugin/plugin.json"
                 )
     upstream_files = [f for f in files if f.startswith("upstream/")]
     if upstream_files and "UPSTREAM.md" not in files:
@@ -167,12 +174,17 @@ def main():
     check_links()
     for n in notes:
         print("note: " + n)
+        if os.environ.get("GITHUB_ACTIONS"):
+            print("::warning::" + n)
     if problems:
         print("Repo checks failed:")
         for p in problems:
             print("  - " + p)
         sys.exit(1)
-    print("Repo checks passed: version bump, plugin shape, upstream, links.")
+    if notes:
+        print("Repo checks passed: plugin shape, links. Version bump and upstream were SKIPPED (see note).")
+    else:
+        print("Repo checks passed: version bump, plugin shape, upstream, links.")
 
 
 if __name__ == "__main__":

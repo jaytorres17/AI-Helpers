@@ -26,3 +26,13 @@
 - **How confirmed:** verified: warning in both Checks runs, 2026-11-14.
 - **Rule now:** checkout is pinned to v5.0.1 (Node 24). gitleaks-action v2.3.9 still warns; it's
   harmless for now. Re-check for a newer release when updating pins.
+
+### A private repo on GitHub Free can't require checks (2026-11-14)
+- **What happened:** the plan was to require `quick-reference`, `repo` and `secrets` before
+  merging into `main`. Reading the branch protection for this private repo returned HTTP 403:
+  "Upgrade to GitHub Pro or make this repository public".
+- **How confirmed:** verified: the API response during a catch-up, and GitHub's docs (2026-11-14):
+  rulesets and protected branches are available for public repos on GitHub Free, and for private
+  repos only on Pro, Team or Enterprise.
+- **Rule now:** on a Free private repo, checks are advisory. The rule is a habit: never merge on
+  red. Check the plan before telling anyone to set up a required-checks rule.

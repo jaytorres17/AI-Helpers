@@ -15,6 +15,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 | `plugins/ai-helpers/` | The plugin: 10 skills and 4 agents (below). Works in Claude Code and Cowork. |
 | `.claude-plugin/marketplace.json` | Makes this repo installable as a plugin marketplace. |
 | `docs/quick-reference.html` | The **[AI-Helpers Field Guide](https://claude.ai/artifact/5cS4biHpUhK4P9AE1vcWCQ)**: copy-and-paste prompts for every skill. This file is the master copy; the link is the published view. A check on every pull request flags it when it falls behind the plugin. |
+| `PROJECT_STATUS.md` | Where this project stands: goal, status, next actions, decisions, risks. Claude updates it at the end of each work session. |
 | `lessons/` | The lessons home: one file per tool or topic, for things that took real effort to figure out. Project-only lessons go in that project's `PROJECT_STATUS.md`. |
 | `templates/global-instructions.md` | A short paste-in version of the principles for places that can't install plugins (claude.ai preferences, ChatGPT, Copilot, `~/.claude/CLAUDE.md`). |
 | `upstream/department-of-internal-arguments/` | **DoIA**: deep code-focused agent roles, 18 topic packs, policies and templates. |
@@ -26,7 +27,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 | Skill | Persona | Use it for | Code | Planning | Docs / research | Scheduled tasks |
 |---|---|---|:-:|:-:|:-:|:-:|
 | `guide` | – | Help on ai-helpers itself: what's installed now, what to type, and whether the quick reference is current | ✓ | ✓ | ✓ | ✓ |
-| `working-principles` | (shared rules) | Loaded by every persona: the 10 rules and the report header | ✓ | ✓ | ✓ | ✓ |
+| `working-principles` | (shared rules) | Loaded by every persona: the principles and the report header | ✓ | ✓ | ✓ | ✓ |
 | `catch-up-project` | (runs them all) | **Picking up a project already in progress:** inventory → reconstructed goal → status review → devil's advocate → research → re-plan from today → `PROJECT_STATUS.md` | ✓ | ✓ | ✓ | ✓ |
 | `check-setup` | – | **Is this in the right place?** Chat vs Claude Project vs Cowork task vs scheduled task vs Claude Code; recommends stay / move / split and hands over cleanly | ✓ | ✓ | ✓ | ✓ |
 | `write-brief` | – | Scoping any task before starting | ✓ | ✓ | ✓ | ✓ |
@@ -143,8 +144,12 @@ The `Checks` workflow runs automatically on GitHub:
 | `secrets` | A key, token or password shows up (gitleaks). It scans each pull request's commits, plus the **whole history** every Monday and whenever you press **Run workflow** on the Actions tab |
 
 Run the first two yourself with `python3 scripts/check-quick-reference.py` and
-`python3 scripts/check-repo.py`. To **require** them before merging, add a rule for `main` under
-the repo's **Settings → Rules** (or **Branches**) that requires these three checks to pass.
+`python3 scripts/check-repo.py`. **These checks are advisory here:** GitHub Free can't require
+checks on a private repo (no rulesets or branch protection without a paid plan or a public
+repo), so a pull request can still be merged while red. The rule is a habit instead: **never
+merge on red.** If the repo becomes public or moves to a paid plan, add a rule for `main` under
+**Settings → Rules** requiring `quick-reference`, `repo` and `secrets` (`verify` only runs when
+`upstream/` changes, so leave it optional).
 
 ## Keeping things up to date
 
