@@ -1,1 +1,102 @@
 # AI-Helpers
+
+My personal toolkit for working with AI on **any** kind of project: building code, planning
+projects, writing, research, and Cowork or scheduled tasks. It has two parts:
+
+1. **The `ai-helpers` plugin** (`plugins/ai-helpers/`): my own general-purpose personas and
+   working principles, adapted from the projects below. **This is what I install everywhere.**
+2. **Pinned copies of two open-source projects** (`upstream/`) whose methodology the plugin
+   is based on. They're kept for reference and for the deeper code-only roles.
+
+## What's in here
+
+| Path | What it is |
+|---|---|
+| `plugins/ai-helpers/` | The plugin: 7 skills and 4 agents (below). Works in Claude Code and Cowork. |
+| `.claude-plugin/marketplace.json` | Makes this repo installable as a plugin marketplace. |
+| `templates/global-instructions.md` | A short paste-in version of the principles for places that can't install plugins (claude.ai preferences, ChatGPT, Copilot, `~/.claude/CLAUDE.md`). |
+| `upstream/department-of-internal-arguments/` | **DoIA**: deep code-focused agent roles, 18 topic packs, policies and templates. |
+| `upstream/scrum-around-and-find-out/` | **SAFO**: GitHub Project board as code, agent routing, playbook. Optional for later. |
+| `UPSTREAM.md` · `scripts/update-upstream.sh` | Which upstream commits are copied, the licenses, and how to refresh them. |
+
+## The personas
+
+| Skill | Persona | Use it for | Code | Planning | Docs / research | Scheduled tasks |
+|---|---|---|:-:|:-:|:-:|:-:|
+| `working-principles` | (shared rules) | Loaded by every persona: the 10 rules and the report header | ✓ | ✓ | ✓ | ✓ |
+| `write-brief` | – | Scoping any task before starting | ✓ | ✓ | ✓ | ✓ |
+| `plan-project` | **planner** | Milestones, owners, dates, risks, decisions, review cadence | ✓ | ✓ | ✓ | ✓ |
+| `review-work` | **reviewer** | Independent check against the brief: two verdicts plus findings | ✓ | ✓ | ✓ | ✓ |
+| `challenge` | **devil's advocate** | Breaking high-stakes work before it ships | ✓ | ✓ | ✓ | ✓ |
+| `research` | **researcher** | Sourced answers with confidence levels; you decide | ✓ | ✓ | ✓ | |
+| `design-scheduled-task` | **scheduler** | Safe unattended tasks: standalone prompt, read-only by default, quiet and failure rules | | ✓ | | ✓ |
+
+In Claude Code the four bold personas are also **agents** (subagents) that load their skill, so
+you can say *"have the reviewer agent check this plan"* and it runs in its own context. For
+writing code, the main session (or DoIA's `implementer` in `upstream/`) does the work and the
+ai-helpers reviewer checks it.
+
+### The principles in one breath
+Brief first → separate doing from checking → verify, don't assume → never infer approval →
+stop and ask rather than guess → never lower the bar → no hidden work → material only goes where
+it's allowed → change one thing at a time → one report shape. The full text is in
+`plugins/ai-helpers/skills/working-principles/SKILL.md`.
+
+### A typical flow
+1. *"Write a brief for …"* → `write-brief`
+2. *"Plan it"* → planner → *"review the plan"* → reviewer → (if it's risky) *"challenge it"*
+3. Do the work, whether that's code, a doc or bookings.
+4. *"Review it against the brief"* → reviewer
+5. *"Set up a weekly check-in on this"* → `design-scheduled-task` → you approve → it's scheduled.
+
+## Installing it
+
+### Claude Code (on your computer): once, for every project
+In any Claude Code session:
+```
+/plugin marketplace add jaytorres17/AI-Helpers
+/plugin install ai-helpers@ai-helpers
+```
+Because this repo is **private**, your computer needs GitHub access (`gh auth login`, or Git
+already signed in). Update later with `/plugin marketplace update ai-helpers`. To check it's
+working, type `/agents` and look for planner, reviewer, devils-advocate and researcher.
+
+### Cowork (Claude desktop app)
+Cowork uses the same plugin format. Add this repo as a plugin marketplace from Cowork's
+plugin settings, then install `ai-helpers`. Cowork will need access to your GitHub because
+the repo is private. Skills are the part that matters there: ask *"use the plan-project
+skill"* or *"design a scheduled task for …"*. The scheduled-task skill writes the prompt for
+you to approve before anything gets scheduled.
+
+### Claude Code cloud sessions (like claude.ai/code)
+Ask Claude to add the `jaytorres17/AI-Helpers` repo to the session and use the skills from
+`plugins/ai-helpers/skills/`. Or commit the plugin to a project's `.claude/` folder (copy the
+`skills/` and `agents/` folders into the project's `.claude/`) so every session in that repo has it.
+
+### Everywhere else
+Paste `templates/global-instructions.md` into the tool's custom instructions.
+
+## The upstream projects
+
+Both are by ChiefGyk3D under Apache-2.0. Their `LICENSE` and `NOTICE` files are kept, and the
+plugin's own `NOTICE` says what was adapted.
+
+- **DoIA**, for deeper code work: install its code roles and packs into a project.
+  ```sh
+  cd upstream/department-of-internal-arguments
+  python3 scripts/install.py --target /path/to/project --adapter claude --pack web-quality          # preview
+  python3 scripts/install.py --target /path/to/project --adapter claude --pack web-quality --apply  # install
+  ```
+  `--target ~/.claude --layout user` installs it for all projects instead. You need Python 3.11+.
+  Start small: `implementer` and `reviewer` and one pack.
+- **SAFO**: come back to it once several projects need one shared board and agent routing.
+
+Read more: `upstream/department-of-internal-arguments/docs/what-and-why.md` and
+`upstream/scrum-around-and-find-out/docs/why.md`.
+
+## Keeping things up to date
+
+- **Upstream copies:** `scripts/update-upstream.sh`, then review `git diff`, update
+  `UPSTREAM.md`, and commit.
+- **The plugin:** edit the skills, bump `version` in `plugins/ai-helpers/.claude-plugin/plugin.json`,
+  and check with `claude plugin validate plugins/ai-helpers`.

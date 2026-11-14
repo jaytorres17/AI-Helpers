@@ -1,0 +1,16 @@
+{
+  "name": "ai-helpers",
+  "owner": {
+    "name": "jaytorres17"
+  },
+  "metadata": {
+    "description": "Personal toolkit: general-purpose personas and working principles for code, project planning and scheduled tasks."
+  },
+  "plugins": [
+    {
+      "name": "ai-helpers",
+      "source": "./plugins/ai-helpers",
+      "description": "Planner, reviewer, devil's advocate and researcher personas, plus skills for briefs, project plans, reviews and scheduled tasks. Works for code and non-code work."
+    }
+  ]
+}

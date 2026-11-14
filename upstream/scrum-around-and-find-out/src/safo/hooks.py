@@ -1,0 +1,816 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Claude Code hooks that enforce the routing rules: a session probe and a dispatch guard.
+
+The probe runs when a session starts. It asks every Ollama endpoint in agents.yaml which models are loaded (two short
+GETs, never a generate), saves the answer and tells the session whether the local LLM is reachable. The guard runs
+before every Agent tool call and checks the brief against the rules in agents.yaml: an explicit model, the approval
+token for a model that needs the maintainer's OK, and, while the local LLM is reachable, a named local step or a stated
+reason for none.
+
+A hook must never break the session it serves, so every function the guard calls either returns a verdict or the caller
+fails open. The log records the verdict and never the brief, the description or any other prompt text.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import dataclasses
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import shlex
+import threading
+import time
+from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from safo import tracking
+from safo.agentsfile import Agent, AgentsFile, Endpoint, Hooks
+from safo.bounded import loads
+from safo.errors import ConfigError
+from safo.geminibrief import GEMINI_MATERIAL, GEMINI_PAID, ApprovalCheck, TermsSource, findings
+from safo.guardlog import (
+    APPEND_LOCK_TIMEOUT,
+    FILE_CAP,
+    RECORD_CAP,
+    bounded_read,
+    ensure_dir,
+    file_lock,
+    finite_time,
+    trusted_dir,
+    valid_record,
+)
+from safo.guardlog import (
+    write_text as write_text,
+)
+from safo.ollama import Probe, probe
+
+AGENT_TOOLS = ("Agent", "Task")  # the tool is Agent today and was called Task before
+BASH_TOOL = "Bash"  # the lead-never-waits rule watches this tool
+GUARD_MATCHER = "Agent|Task|Bash"
+LEGACY_GUARD_MATCHERS = ("Agent|Task",)  # what earlier installs wrote; a rerun of install moves them to GUARD_MATCHER
+FORK_TYPES = ("fork",)  # a fork inherits its parent's model, so it has none to name
+LOG_LIMIT_BYTES = 4 * 1024 * 1024  # past this the log moves to log.jsonl.1 and starts again
+PROBE_TIMEOUT_SECONDS = 15
+GUARD_MARGIN_SECONDS = 2  # the guard's own deadline falls this much before the host's, so its decision is written
+GUARD_TIMEOUT_SECONDS = 10  # room for one lazy re-probe: two requests per endpoint at REPROBE_TIMEOUT_SECONDS
+REPROBE_INTERVAL_SECONDS = 60  # a stale state is refreshed at most this often per session and configuration
+REPROBE_TIMEOUT_SECONDS = 1.5  # per request; the guard sits in front of every dispatch, so this stays short
+REPROBE_SLACK_SECONDS = 0.25  # a re-probe is cut off at twice its per-request timeout plus this
+CONFIG_REPROBE_TIMEOUT_SECONDS = 3.0  # per request, once per new configuration: two requests fit the guard's deadline
+
+NO_MODEL = "no-model"
+APPROVAL = "approval"
+NO_LOCAL_STEP = "no-local-step"
+UNKNOWN_MODEL = "unknown-model"
+NO_ISSUE = "no-issue"  # the brief names no tracking item (or an unusable one)
+ISSUE_UNUSABLE = "issue-unusable"  # the item does not exist or is closed
+ISSUE_UNVERIFIED = "issue-unverified"  # the item could not be looked up
+LEAD_WAITS = "lead-waits"  # a lead session's foreground Bash call waits (gh run watch, a polling loop, a long sleep)
+RESEARCH_ROUTE = "research-route"  # a research brief goes to an agent type that cannot search (warn only)
+RESEARCH_LADDER = "research-ladder"  # a research brief names no `research:` ladder (warn only)
+RULES = (
+    NO_MODEL,
+    UNKNOWN_MODEL,
+    APPROVAL,
+    NO_LOCAL_STEP,
+    NO_ISSUE,
+    ISSUE_UNUSABLE,
+    ISSUE_UNVERIFIED,
+    LEAD_WAITS,
+    RESEARCH_ROUTE,
+    RESEARCH_LADDER,
+    GEMINI_PAID,
+    GEMINI_MATERIAL,
+)
+# These deny in every guard mode, warn included: no approval record for money, or private material for the free tier,
+# is blocked and not noted (#200, #195).
+ALWAYS_BLOCK = (GEMINI_PAID, GEMINI_MATERIAL)
+# These never deny, block mode included: they warn until a week of measurements says otherwise (#353).
+WARN_ONLY = (RESEARCH_ROUTE, RESEARCH_LADDER)
+NO_SEARCH_TYPES = ("implementer", "reviewer", "adversarial-reviewer", "transcriber")  # named in the message only
+RESEARCH_LINE = re.compile(
+    r"(?im)^[ \t>*-]*research:[ \t]*(?!n/a\b)(\S.{3,})$"
+)  # a value of at least 4 characters; n/a needs its reason
+LADDER_TEXT = (
+    "research-ladder: this brief asks for a fact about a vendor, product, standard or document but has no `research:` "
+    "line. Name the ladder it follows: prior art (memory, docs), the vendor page itself, a web search with the exact "
+    'query, an archive or second source, then the live system. A claim may be reported "not found" only after at '
+    "least two distinct web search queries, each listed in the report (`query:` lines). Or write "
+    "`research: n/a - <why>`"
+)
+
+
+# -- the probe -------------------------------------------------------------------------------------
+
+
+def probe_all(
+    doc: AgentsFile, probe_one: Callable[[Endpoint], Probe] = probe, wait: float | None = None
+) -> list[tuple[Endpoint, Probe]]:
+    """Every endpoint asked at once, so a session start waits for the slowest one and not for the sum.
+
+    With `wait`, the call returns after that many seconds in all: an endpoint still unanswered then counts as
+    unreachable, and its worker (a daemon thread, which a socket timeout per read cannot bound in total) is left behind.
+    """
+    endpoints = [e for a in doc.agents for e in a.endpoints]
+    if not endpoints:
+        return []
+    if wait is None:
+        with ThreadPoolExecutor(max_workers=len(endpoints)) as pool:
+            return list(zip(endpoints, pool.map(probe_one, endpoints), strict=True))
+    answers: list[Probe | None] = [None] * len(endpoints)
+
+    def work(index: int) -> None:
+        try:
+            answers[index] = probe_one(endpoints[index])
+        except Exception:
+            answers[index] = Probe(endpoints[index].id, endpoints[index].url, False, error="error")
+
+    workers = [threading.Thread(target=work, args=(i,), daemon=True) for i in range(len(endpoints))]
+    for worker in workers:
+        worker.start()
+    end = time.monotonic() + wait
+    for worker in workers:
+        worker.join(max(0.0, end - time.monotonic()))
+    return [(e, a or Probe(e.id, e.url, False, error="timeout")) for e, a in zip(endpoints, answers, strict=True)]
+
+
+def probe_state(results: list[tuple[Endpoint, Probe]], when: float) -> dict[str, Any]:
+    """What the guard needs later. Reachable means a general endpoint answered; a guard-only server is not routed to."""
+    rows = [{"general": "general" in e.roles, "reachable": p.reachable} for e, p in results]
+    return {"ts": when, "reachable": any(r["general"] and r["reachable"] for r in rows), "endpoints": rows}
+
+
+def unprobed_state(when: float) -> dict[str, Any]:
+    return {"ts": when, "reachable": False, "endpoints": []}
+
+
+def session_message(doc: AgentsFile | None, state: dict[str, Any]) -> str:
+    """The one line the session starts with: whether the local LLM is there, and what the briefs must then say."""
+    if doc is None:
+        return "Local LLM: not checked (agents.yaml could not be read); treat it as unreachable."
+    if not state["reachable"]:
+        return (
+            "Local LLM: UNREACHABLE from this session (off the network it lives on, or the server is down). "
+            "Route text work to Haiku or Sonnet instead; the local-step line is not required in briefs."
+        )
+    return (
+        "Local LLM: REACHABLE. Text work goes local first; grouping and counting are done in code. "
+        "Every Agent brief must name a configured local step or give the configured not-applicable marker and reason."
+    )
+
+
+def session_output(message: str) -> str:
+    return json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": message}})
+
+
+def read_state(path: Path | None) -> dict[str, Any] | None:
+    if path is not None and not trusted_dir(path.parent):
+        return None  # a folder another user could have written holds no state we trust
+    try:
+        raw = bounded_read(path) if path else b""
+        state = loads(raw)
+    except (OSError, ValueError, UnicodeError):
+        return None
+    ok = isinstance(state, dict) and isinstance(state.get("reachable"), bool)
+    return state if ok and finite_time(state.get("ts")) else None
+
+
+def state_health(state: dict[str, Any] | None, max_age: int, now: float) -> str:
+    if state is None or not finite_time(now):
+        return "unknown"
+    age = now - state["ts"]
+    if age < 0:
+        return "unknown"  # clock rollback/future state, never described as zero minutes old
+    return "stale" if age > max_age else "healthy"  # the configured age, as given: no clamp
+
+
+def local_reachable(state: dict[str, Any] | None, max_age: int, now: float) -> bool:
+    return bool(state and state["reachable"] and state_health(state, max_age, now) == "healthy")
+
+
+def state_key(session: str, doc: AgentsFile) -> str:
+    # Fingerprint the parsed merged configuration, including overrides, never serialize it to disk.
+    data = dataclasses.asdict(doc)
+    data.pop("source", None)
+    data["agents"] = sorted(data["agents"], key=lambda row: row["id"])
+    data["shapes"] = sorted(data["shapes"], key=lambda row: row["name"])
+    for agent in data["agents"]:
+        agent["limits"] = sorted(agent["limits"])
+        for endpoint in agent["endpoints"]:
+            endpoint["loaded_num_ctx"] = sorted(endpoint["loaded_num_ctx"])
+    raw = json.dumps(data, sort_keys=True, default=str)
+    return hashlib.sha256((session + "\0" + raw).encode()).hexdigest()
+
+
+def state_path(folder: Path, session: str, doc: AgentsFile) -> Path:
+    return folder / ("probe-" + state_key(session, doc) + ".json")
+
+
+def repo_path(path: Path) -> Path:
+    return path.with_name(path.name + ".repo")
+
+
+def touch(path: Path) -> None:
+    """Mark a file as used now, so pruning by age never removes the state of a session that is still running."""
+    with contextlib.suppress(OSError):
+        os.utime(path)
+
+
+def bind_repo(path: Path, repo: str | None, source: object) -> str:
+    """Bind the session's repository, only at a fresh start. Returns bound, same, changed or unbound.
+
+    A binding is created only when SessionStart says `source` is `startup`; the Claude Code hooks reference
+    (https://code.claude.com/docs/en/hooks, SessionStart: `source` is one of startup, resume, clear, compact, fork)
+    gives that field. For any other source, or none, an existing binding is found or the answer is `unbound`, which
+    the caller treats as fail closed: a binding lost to pruning is never re-derived from the working tree, which an
+    agent can rewrite. An existing binding is never replaced, and reading it refreshes its age.
+    """
+    target = repo_path(path)
+    with file_lock(target.with_name(target.name + ".lock")):
+        try:
+            bound = loads(bounded_read(target))
+        except FileNotFoundError:
+            if source != "startup":
+                return "unbound"
+            write_text(target, json.dumps({"repo": repo}, sort_keys=True))
+            return "bound"
+        except (OSError, ValueError, UnicodeError):
+            return "changed"  # an unreadable binding is treated as a change: it is never silently replaced
+        if isinstance(bound, dict) and bound.get("repo") == repo:
+            touch(target)
+            return "same"
+        return "changed"
+
+
+def read_bound_repo(path: Path | None, refresh: bool = True) -> str | None:
+    """The repository bound at SessionStart, or None (not bound, unreadable, untrusted folder): never exempt. With
+    `refresh` the file's modification time is also refreshed; the guard passes False (its read runs in a bounded worker
+    thread that may be left behind) and calls refresh_bound_repo itself, after its decision is delivered."""
+    if path is None or not trusted_dir(path.parent):
+        return None
+    try:
+        bound = loads(bounded_read(repo_path(path)))
+    except (OSError, ValueError, UnicodeError):
+        return None
+    value = bound.get("repo") if isinstance(bound, dict) else None
+    if refresh:
+        touch(repo_path(path))  # the session is alive: keep its binding out of the age-based prune
+    return value if isinstance(value, str) else None
+
+
+def refresh_bound_repo(path: Path | None) -> None:
+    """Keep a live session's binding out of the age-based prune (a utime). A health hint: best effort, never part of a
+    verdict."""
+    if path is not None and trusted_dir(path.parent):
+        touch(repo_path(path))
+
+
+def save_state(path: Path, state: dict[str, Any]) -> bool:
+    with file_lock(path.with_name(path.name + ".lock")):
+        previous = read_state(path)
+        if previous and previous["ts"] > state["ts"]:
+            return False
+        try:
+            write_text(path, json.dumps(state, sort_keys=True))
+        except (OSError, ValueError):
+            # Never leave a formerly reachable result active after a failed refresh.
+            path.unlink(missing_ok=True)
+            raise
+    return True
+
+
+STATE_FILE = re.compile(r"probe-[0-9a-f]{64}\.json(?:\.lock|\.attempt|\.attempt\.lock|\.notice|\.repo|\.repo\.lock)?")
+STATE_KEEP_SECONDS = 7 * 86400  # a probe file nobody has touched for a week belongs to a session that is long over
+PRUNE_SCAN_LIMIT = 2000  # entries looked at per call, so a folder full of files cannot make a session start slow
+
+
+def prune_state(folder: Path, now: float) -> None:
+    """Remove stale per-session probe files, only ones that are ours by name and regular files. Never raises."""
+    try:
+        with os.scandir(folder) as entries:
+            for seen, entry in enumerate(entries):
+                if seen >= PRUNE_SCAN_LIMIT:
+                    break
+                try:
+                    ours = STATE_FILE.fullmatch(entry.name) and entry.is_file(follow_symlinks=False)
+                    if ours and now - entry.stat(follow_symlinks=False).st_mtime > STATE_KEEP_SECONDS:
+                        os.unlink(entry.path)
+                except OSError:
+                    continue
+    except OSError:
+        return
+
+
+def attempt_path(path: Path) -> Path:
+    return path.with_name(path.name + ".attempt")
+
+
+def notice_path(path: Path) -> Path:
+    return path.with_name(path.name + ".notice")
+
+
+def claim_reprobe(path: Path, now: float) -> bool:
+    """True when this call may re-probe: once per REPROBE_INTERVAL_SECONDS for a session and configuration, whether or
+    not the previous attempt worked. The attempt is recorded before the probe runs, so a slow or failing endpoint is
+    asked once a minute and not once per dispatch."""
+    marker = attempt_path(path)
+    with file_lock(marker.with_name(marker.name + ".lock")):
+        try:
+            recorded = loads(bounded_read(marker, 64))
+        except (OSError, ValueError, UnicodeError):
+            recorded = None
+        last = recorded.get("ts") if isinstance(recorded, dict) else None
+        if isinstance(last, (int, float)) and finite_time(last) and 0 <= now - last < REPROBE_INTERVAL_SECONDS:
+            return False
+        write_text(marker, json.dumps({"ts": now}))
+    return True
+
+
+def reprobe(
+    doc: AgentsFile,
+    path: Path,
+    now: float,
+    timeout: float = REPROBE_TIMEOUT_SECONDS,
+) -> dict[str, Any] | None:
+    """Refresh a state in place, bounded and rate limited. `timeout` is per request and the whole probe is cut off at
+    twice that, so a server that answers a byte at a time cannot hold the hook. Never raises: None means the state
+    could not be refreshed (rate limited, a probe or storage failure, or a newer result already stored), and the caller
+    treats local reachability as unknown."""
+    try:
+        if not claim_reprobe(path, now):
+            return None
+        started = time.monotonic()
+        results = probe_all(doc, lambda endpoint: probe(endpoint, timeout), wait=2 * timeout + REPROBE_SLACK_SECONDS)
+        state = probe_state(results, now + time.monotonic() - started)  # completion time, as at SessionStart
+        return state if save_state(path, state) else None
+    except Exception:
+        return None
+
+
+def notice_unclaimed(path: Path) -> bool:
+    """READ-ONLY: True while the session's one probe notice has not been claimed (the flag does not exist). Safe to run
+    in a worker that is left behind: it changes nothing."""
+    return not os.path.lexists(notice_path(path))
+
+
+def claim_notice(path: Path) -> bool:
+    """Claim the notice (create the flag, O_EXCL): True once per session and configuration. Later dispatches in the same
+    degraded state stay quiet; the decision log still records every one of them. When the flag cannot be made, say it:
+    a repeated warning beats a hidden one. The guard calls this only AFTER the line carrying the notice was delivered,
+    on its own thread."""
+    marker = notice_path(path)
+    try:
+        ensure_dir(marker.parent)
+        os.close(os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600))
+    except FileExistsError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+# -- the guard -------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Verdict:
+    rules: tuple[str, ...]
+    reasons: tuple[str, ...]
+    model: str
+    local_step: bool
+    na: bool
+
+
+FULL_MODEL_ID = re.compile(r"claude-([a-z]+)-[0-9][0-9a-z.-]*")  # claude-opus-5-5: a full id of a named family
+APPROVAL_NOTE = (
+    "the token is a speed bump against accidents, not proof of approval: text a prompt injected into the session can "
+    "write it too"
+)
+
+
+def known_agents(doc: AgentsFile, model: str) -> list[Agent]:
+    """Every agent a model value names: an exact (case-insensitive) agent model or id, or a full id of that model's
+    family. Two agents may share a model, so all of them count. Anything else, `inherit` and a fork's missing model
+    included, names none."""
+    lowered = model.lower()
+    family = FULL_MODEL_ID.fullmatch(lowered)
+    wanted = {lowered, family.group(1)} if family else {lowered}
+    return [a for a in doc.agents if a.model and (a.model.lower() in wanted or a.id.lower() in wanted)]
+
+
+def needs_approval(doc: AgentsFile, model: str) -> bool:
+    """True when `model` names an agent that agents.yaml marks approval_required (Opus, in the shipped file); with
+    several agents on one model, any one of them is enough, so the order of agents.yaml never decides."""
+    return any(a.approval_required for a in known_agents(doc, model))
+
+
+def check_dispatch(
+    doc: AgentsFile,
+    tool_input: Mapping[str, Any],
+    reachable: bool,
+    resolve: tracking.Resolver | None = None,
+    repo: Callable[[], str | None] = lambda: None,
+    approval_check: ApprovalCheck | None = None,
+    terms: TermsSource = (),
+    deadline: float | None = None,
+) -> Verdict:
+    """Apply the routing rules to one Agent tool call.
+
+    With a `resolve`, the no-hidden-work rule applies too: the brief must name an open tracking item. The guard always
+    passes one; a caller that leaves it out checks the routing rules alone.
+    """
+    raw_prompt, raw_model = tool_input.get("prompt"), tool_input.get("model")
+    prompt = raw_prompt if isinstance(raw_prompt, str) else ""
+    raw = raw_model.strip() if isinstance(raw_model, str) else ""
+    # A model is explicit only when it names a known agent. `inherit`, garbage and a fork's missing model resolve to
+    # the parent's model, which the hook cannot see, so they are treated as if they might be an approval-required one.
+    agents = known_agents(doc, raw) if raw else []
+    unknown = (bool(raw) and not agents) or (not raw and tool_input.get("subagent_type") in FORK_TYPES)
+    model = raw.lower() if raw.lower() in ("sonnet", "haiku", "opus") else ("unknown" if raw or unknown else "")
+    hooks = doc.hooks
+    lowered = prompt.lower()
+    local_step = any(marker in lowered for marker in hooks.local_step_markers)
+    # The marker's own words may be separated by any whitespace; a reason (a non-blank character) must follow it.
+    na = re.search(r"\s+".join(re.escape(word) for word in hooks.na_marker.split()) + r"\s*\S", lowered) is not None
+    rules: list[str] = []
+    reasons: list[str] = []
+    # The token is typed by hand, so it is found however it is cased or wrapped: [TOKEN], (token), a line of its own.
+    token = hooks.approval_token.lower() in lowered
+    if not raw and not unknown:
+        rules.append(NO_MODEL)
+        reasons.append("no explicit `model` (set one: sonnet by default, haiku for mechanical work)")
+    if unknown and not token:
+        rules.append(UNKNOWN_MODEL)
+        reasons.append(
+            "unknown-model: the model is not a known agent (a placeholder, a fork or an unrecognised name), "
+            "so it may be one that needs the maintainer's OK; name sonnet or haiku, or add the approval token "
+            "from agents.yaml "
+            f"(hooks.approval_token) only once he has said yes; {APPROVAL_NOTE}"
+        )
+    if any(a.approval_required for a in agents) and not token:
+        rules.append(APPROVAL)
+        reasons.append(
+            f"model {model} needs the maintainer's recorded OK: add the approval token from agents.yaml "
+            f"(hooks.approval_token) to the brief, with his reason, only once he has said yes; {APPROVAL_NOTE}"
+        )
+    if reachable and not local_step and not na:
+        rules.append(NO_LOCAL_STEP)
+        reasons.append("the local LLM is reachable but the brief names no local step and gives no reason for none")
+    if resolve is not None and not tracking.exempt(
+        repo() if hooks.tracking_exempt_repos else None, hooks.tracking_exempt_repos
+    ):
+        # Which repositories a brief may cite is operator configuration alone: nothing derived from the session counts.
+        broken = tracking.check(prompt, resolve, set(hooks.tracking_repos))
+        if broken:
+            rules.append(broken[0])
+            reasons.append("no hidden work: " + broken[1])
+    for rule, why in research_findings(hooks, prompt, tool_input.get("subagent_type")):
+        rules.append(rule)
+        reasons.append(why)
+    try:
+        gemini_findings = findings(prompt, approval_check, terms, deadline)
+    except Exception:  # a check that cannot finish blocks: it never allows
+        gemini_findings = [
+            (GEMINI_PAID, "the Gemini check failed, so the brief is blocked"),
+            (GEMINI_MATERIAL, "the Gemini check failed, so the brief is blocked"),
+        ]
+    for rule, why in gemini_findings:
+        rules.append(rule)
+        reasons.append(f"{rule}: {why}")
+    return Verdict(tuple(rules), tuple(reasons), model, local_step, na)
+
+
+def research_findings(hooks: Hooks, prompt: str, subagent_type: object) -> list[tuple[str, str]]:
+    """(rule, why) for the research rules. Warn only; unknown types fail open with a visible warning."""
+    cfg = hooks.research
+    lowered = prompt.lower()
+    if not (cfg.route or cfg.ladder) or not any(k in lowered for k in cfg.intent_keywords):
+        return []
+    if re.search(r"\s+".join(re.escape(w) for w in cfg.na_marker.split()) + r"[ \t]*\S", lowered):
+        return []  # a reason must follow on the same line
+    out: list[tuple[str, str]] = []
+    kind = subagent_type.strip() if isinstance(subagent_type, str) and subagent_type.strip() else "general-purpose"
+    if cfg.route and kind.lower() not in cfg.search_types:
+        if kind.lower() in NO_SEARCH_TYPES:
+            why = f"subagent type {kind} has no search tool"
+        else:
+            why = f"unknown subagent type {kind} (not in hooks.research.search_types, so it may not be able to search)"
+        out.append(
+            (
+                RESEARCH_ROUTE,
+                f"research-route: this brief asks for a fact about a vendor, product, standard or document, and {why}. "
+                f"Route the research to a type that can search ({', '.join(cfg.search_types)}), "
+                "or write `research: n/a - <why>`",
+            )
+        )
+    if cfg.ladder and RESEARCH_LINE.search(prompt) is None:
+        out.append((RESEARCH_LADDER, LADDER_TEXT))
+    return out
+
+
+def decide(verdict: Verdict, mode: str) -> str:
+    """allow when nothing is wrong; otherwise deny in block mode and warn (allow, but say so) in warn mode."""
+    if not verdict.rules:
+        return "allow"
+    if any(rule in ALWAYS_BLOCK for rule in verdict.rules):
+        return "deny"
+    if all(rule in WARN_ONLY for rule in verdict.rules):
+        return "warn"
+    return "deny" if mode == "block" else "warn"
+
+
+def guard_output(decision: str, verdict: Verdict, hint: str = "Fix the brief next time.") -> str:
+    """The JSON the hook prints, or nothing for a clean dispatch."""
+    if decision == "allow":
+        return ""
+    reason = "safo hooks guard: " + "; ".join(verdict.reasons)
+    if decision == "deny":
+        return json.dumps(
+            {
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": reason,
+                }
+            }
+        )
+    return json.dumps(
+        {
+            "systemMessage": f"{reason} (warn mode: allowed)",
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "additionalContext": f"{reason}. {hint}",
+            },
+        }
+    )
+
+
+def log_record(
+    when: str,
+    decision: str,
+    mode: str,
+    verdict: Verdict | None,
+    reachable: bool,
+    health: str = "healthy",
+    diagnostic: str = "",
+) -> dict[str, Any]:
+    """One log line. No brief, no description: only the verdict and the model name."""
+    return {
+        "ts": when,
+        "decision": decision,
+        "mode": mode,
+        "model": (verdict.model or None) if verdict else None,
+        "local_reachable": reachable,
+        "local_step": verdict.local_step if verdict else False,
+        "na": verdict.na if verdict else False,
+        "rules": list(verdict.rules) if verdict else [],
+        "health": health,
+        "diagnostic": diagnostic,
+    }
+
+
+CORRUPT_KEEP = 5  # corrupt logs kept beside the log; the oldest beyond this are deleted
+
+
+def quarantine_log(path: Path) -> None:
+    """Move a log that is not valid UTF-8 to `<log>.corrupt-<UTC timestamp>-<pid>` (0600, same folder). It never touches
+    `<log>.1`, the real archive. At most CORRUPT_KEEP such files are kept; the oldest names go first."""
+    stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%S")
+    target = path.with_name(f"{path.name}.corrupt-{stamp}-{os.getpid()}")
+    number = 0
+    while os.path.lexists(target):  # the same second and process: never replace an earlier one
+        number += 1
+        target = path.with_name(f"{path.name}.corrupt-{stamp}-{os.getpid()}.{number}")
+    os.rename(path, target)
+    target.chmod(0o600)
+    kept = sorted(p for p in path.parent.glob(path.name + ".corrupt-*") if p.is_file() and not p.is_symlink())
+    for extra in kept[: max(0, len(kept) - CORRUPT_KEEP)]:
+        with contextlib.suppress(OSError):
+            extra.unlink()
+
+
+def append_log(
+    path: Path, record: dict[str, Any], limit: int = LOG_LIMIT_BYTES, lock_timeout: float = APPEND_LOCK_TIMEOUT
+) -> None:
+    raw = (json.dumps(record, sort_keys=True) + "\n").encode()
+    if not valid_record(record) or len(raw) > RECORD_CAP or len(raw) > limit:
+        raise ValueError("invalid or oversized record")
+    with file_lock(path.with_name(path.name + ".lock"), timeout=lock_timeout):
+        try:
+            old = bounded_read(path, FILE_CAP)
+        except FileNotFoundError:
+            old = b""
+        # Retained bytes that are not valid UTF-8, anywhere (a complete line or the incomplete tail), are corruption:
+        # keep them under a new name, never over the archive, and start a fresh log.
+        try:
+            old.decode("utf-8")
+        except UnicodeDecodeError:
+            quarantine_log(path)
+            old = b""
+        # Recover only the incomplete tail; preserve complete retained records.
+        complete = old[: old.rfind(b"\n") + 1]
+        if complete != old:
+            write_text(path, complete.decode("utf-8"))
+        if len(complete) + len(raw) > limit:
+            archive = path.with_name(path.name + ".1")
+            os.replace(path, archive)  # one private archive; oldest retained history is deliberately discarded
+            archive.chmod(0o600)
+        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb", buffering=0) as handle:
+            os.fchmod(handle.fileno(), 0o600)
+            if handle.write(raw) != len(raw):
+                raise OSError("short log write")
+            os.fsync(handle.fileno())
+
+
+# -- install ---------------------------------------------------------------------------------------
+
+COMMAND = re.compile(r"[A-Za-z0-9_./-]+(?: [A-Za-z0-9_./-]+)*")
+
+
+def is_safo_path(word: str) -> bool:
+    """An absolute, normalized path whose last component is safo (a venv or pipx install). Existence is checked at
+    install time, where the operator can be told; ownership of an already installed hook needs only the shape."""
+    return os.path.isabs(word) and os.path.normpath(word) == word and os.path.basename(word) == "safo"
+
+
+def is_safo_guard_path(word: str) -> bool:
+    """An absolute, normalized path whose last component is safo-guard (the script beside a venv's or pipx's safo)."""
+    return os.path.isabs(word) and os.path.normpath(word) == word and os.path.basename(word) == "safo-guard"
+
+
+def hook_entry(command: str, timeout: int, message: str = "") -> dict[str, Any]:
+    entry: dict[str, Any] = {"type": "command", "command": command, "timeout": timeout}
+    if message:
+        entry["statusMessage"] = message
+    return entry
+
+
+def _tail_ok(tail: Sequence[str]) -> bool:
+    if len(tail) % 2 or any(tail[i] not in ("--agents", "--agents-local") for i in range(0, len(tail), 2)):
+        return False
+    flags = tail[::2]
+    return len(set(flags)) == len(flags) and all(Path(v).is_absolute() for v in tail[1::2])
+
+
+def command_signature(command: str, subcommand: str) -> tuple[str, ...] | None:
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return None
+    # Only these explicit launch forms are owned: safo, python3 -m safo, or one absolute safo path. A changed
+    # launcher needs manual migration.
+    launches: tuple[tuple[str, ...], ...] = (("safo",), ("python3", "-m", "safo"))
+    if words and is_safo_path(words[0]):
+        launches = (*launches, (words[0],))
+    for launch in launches:
+        prefix = (*launch, "hooks", subcommand)
+        if tuple(words[: len(prefix)]) != prefix:
+            continue
+        return launch if _tail_ok(words[len(prefix) :]) else None
+    return None
+
+
+def guard_direct_signature(command: str) -> tuple[str, ...] | None:
+    """The launcher of a command in the guard's own form (`safo-guard`, `python3 -m safo.guard`, or the absolute path
+    of a safo-guard script) named by the safo launcher it corresponds to, so it compares with a legacy line's."""
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return None
+    candidates: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
+        (("safo-guard",), ("safo",)),
+        (("python3", "-m", "safo.guard"), ("python3", "-m", "safo")),
+    )
+    if words and is_safo_guard_path(words[0]):
+        candidates = (*candidates, ((words[0],), (words[0][: -len("-guard")],)))
+    for prefix, launch in candidates:
+        if tuple(words[: len(prefix)]) == prefix:
+            return launch if _tail_ok(words[len(prefix) :]) else None
+    return None
+
+
+def guard_signature(command: str) -> tuple[str, ...] | None:
+    """The launcher of an owned guard command, in either form (the legacy `... hooks guard` or the direct one)."""
+    return command_signature(command, "guard") or guard_direct_signature(command)
+
+
+def guard_form(command: str) -> str | None:
+    """`new` for the direct entry point, `legacy` for `... hooks guard ...`, None for a command that is not ours."""
+    if guard_direct_signature(command) is not None:
+        return "new"
+    return "legacy" if command_signature(command, "guard") is not None else None
+
+
+def entry_problems(group: dict[str, Any], entry: Any, matcher: str, legacy_matchers: tuple[str, ...]) -> list[str]:
+    """Why an entry that is ours (its command is recognised) would not run as the hook install writes, else []. The ONE
+    rule: install refuses on any problem (it will not guess), and `status` reports the same problems, so the two cannot
+    drift. The matcher must be the one install writes or one it still migrates; the type must be `command`."""
+    problems = []
+    if group.get("matcher", "") not in (matcher, *legacy_matchers):
+        problems.append("wrong matcher")
+    if not isinstance(entry, dict) or entry.get("type") != "command":
+        problems.append("wrong type")
+    return problems
+
+
+def guard_forms(settings: Any) -> tuple[set[str], list[str]]:
+    """The forms of the guard command a settings document holds under PreToolUse that WOULD RUN (install's acceptance
+    rule, entry_problems), and the problems of the guard-shaped entries that would not (both empty: no guard)."""
+    found: set[str] = set()
+    problems: list[str] = []
+    hooks = settings.get("hooks") if isinstance(settings, dict) else None
+    groups = hooks.get("PreToolUse") if isinstance(hooks, dict) else None
+    for group in groups if isinstance(groups, list) else []:
+        inner = group.get("hooks") if isinstance(group, dict) else None
+        for entry in inner if isinstance(inner, list) else []:
+            command = entry.get("command") if isinstance(entry, dict) else None
+            form = guard_form(command) if isinstance(command, str) else None
+            if not form:
+                continue
+            issues = entry_problems(group, entry, GUARD_MATCHER, LEGACY_GUARD_MATCHERS)
+            if issues:
+                problems.extend(p for p in issues if p not in problems)
+            else:
+                found.add(form)
+    return found, problems
+
+
+def _ensure(
+    hooks: dict[str, Any],
+    event: str,
+    matcher: str,
+    entry: dict[str, Any],
+    subcommand: str,
+    legacy_matchers: tuple[str, ...] = (),
+    signature: Callable[[str], tuple[str, ...] | None] | None = None,
+) -> bool:
+    groups = hooks.setdefault(event, [])
+    if not isinstance(groups, list) or not all(isinstance(g, dict) for g in groups):
+        raise ConfigError("settings: invalid hook groups; fix by hand")
+    sign = signature or (lambda text: command_signature(text, subcommand))
+    expected = sign(entry["command"])
+    kept: list[dict[str, Any]] = []
+    slot: int | None = None  # where our hook already sits: it is put back there, so a rerun reorders nothing
+    for group in groups:
+        inner = group.get("hooks", [])
+        if not isinstance(inner, list):
+            raise ConfigError("settings: invalid hooks list; fix by hand")
+        remaining = []
+        for existing in inner:
+            command = existing.get("command") if isinstance(existing, dict) else None
+            sig = sign(command) if isinstance(command, str) else None
+            exact = command == entry["command"]
+            if sig is not None or exact:
+                if entry_problems(group, existing, matcher, legacy_matchers):
+                    raise ConfigError("settings: ambiguous SAFO hook event/matcher/type; fix by hand")
+                if sig != expected:
+                    raise ConfigError("settings: changed invocation; migrate by hand")
+                # Normalize all owned fields and collapse duplicates, leaving siblings untouched.
+                if slot is None:
+                    slot = len(kept)
+            else:
+                remaining.append(existing)
+        if remaining:
+            kept.append({**group, "hooks": remaining})
+    canonical: dict[str, Any] = {"hooks": [entry]}
+    if matcher:
+        canonical["matcher"] = matcher
+    kept.insert(len(kept) if slot is None else slot, canonical)
+    changed = groups != kept
+    hooks[event] = kept
+    return changed
+
+
+def merge_settings(settings: Any, probe_command: str, guard_command: str) -> tuple[dict[str, Any], bool]:
+    if not isinstance(settings, dict):
+        raise ConfigError("settings: the top level is not a JSON object; fix it by hand first")
+    hooks = settings.setdefault("hooks", {})
+    if not isinstance(hooks, dict):
+        raise ConfigError("settings: hooks is not an object; fix it by hand first")
+    changed = _ensure(
+        hooks,
+        "SessionStart",
+        "",
+        hook_entry(probe_command, PROBE_TIMEOUT_SECONDS, "Checking the local LLM..."),
+        "probe",
+    )
+    changed = (
+        _ensure(
+            hooks,
+            "PreToolUse",
+            GUARD_MATCHER,
+            hook_entry(guard_command, GUARD_TIMEOUT_SECONDS),
+            "guard",
+            LEGACY_GUARD_MATCHERS,
+            guard_signature,  # a legacy `hooks guard` line is ours too: it is replaced by the direct form
+        )
+        or changed
+    )
+    return settings, changed
