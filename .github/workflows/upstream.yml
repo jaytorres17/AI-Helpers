@@ -1,0 +1,28 @@
+name: Upstream copies
+# verify: the copies under upstream/ match their pinned commits in UPSTREAM.md, byte for byte.
+#   Runs on pull requests that touch them, monthly, and on demand.
+# status: is there anything new in the upstream projects since the pin? Runs monthly and on
+#   demand. It fails when there is, so GitHub notifies you; the run's summary lists the commits.
+#   Read-only: it never changes the repo. To update, ask Claude to "update the upstream copies".
+on:
+  pull_request:
+    paths: ["upstream/**", "UPSTREAM.md", "scripts/upstream.py", "scripts/update-upstream.sh"]
+  workflow_dispatch:
+  schedule:
+    - cron: "41 14 1 * *" # the 1st of each month, 14:41 UTC
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - run: python3 scripts/upstream.py verify
+
+  status:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - run: python3 scripts/upstream.py status

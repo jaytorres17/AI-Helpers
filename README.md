@@ -139,6 +139,7 @@ The `Checks` workflow runs automatically on GitHub:
 |---|---|
 | `quick-reference` | A skill was added or renamed without updating the quick reference, or its version stamp is wrong |
 | `repo` | Plugin files changed without a version bump; a skill or agent is malformed or refers to a missing skill; `upstream/` was edited without updating `UPSTREAM.md`; a link points to a missing file |
+| `verify` (Upstream copies) | A file under `upstream/` doesn't match its pinned commit exactly. Runs on pull requests that touch them and monthly |
 | `secrets` | A key, token or password shows up (gitleaks). It scans each pull request's commits, plus the **whole history** every Monday and whenever you press **Run workflow** on the Actions tab |
 
 Run the first two yourself with `python3 scripts/check-quick-reference.py` and
@@ -147,7 +148,12 @@ the repo's **Settings → Rules** (or **Branches**) that requires these three ch
 
 ## Keeping things up to date
 
-- **Upstream copies:** `scripts/update-upstream.sh`, then review `git diff`, update
-  `UPSTREAM.md`, and commit.
+- **Upstream copies:** on the 1st of each month, the **Upstream copies** workflow checks
+  whether DoIA or SAFO has new commits. If so, the run fails (so GitHub notifies you) and its
+  summary lists the new commits. Then ask Claude to *"update the upstream copies"*: it runs
+  `scripts/update-upstream.sh` (which also records the new commit in `UPSTREAM.md`), reviews the
+  changes, and tells you whether anything is worth adopting into the plugin. Updating the copies
+  never changes the plugin by itself. You can run the check any time from **Actions → Upstream
+  copies → Run workflow**, or locally with `python3 scripts/upstream.py status`.
 - **The plugin:** edit the skills, bump `version` in `plugins/ai-helpers/.claude-plugin/plugin.json`,
   and check with `claude plugin validate plugins/ai-helpers`.

@@ -5,7 +5,7 @@
 #   scripts/update-upstream.sh <repo> <commit> # one repo, a specific commit
 #
 # It only downloads and copies files; it runs nothing from the downloaded repos.
-# Afterwards, review `git diff`, update the commit hashes in UPSTREAM.md, and commit.
+# It records the new commit in UPSTREAM.md. Afterwards, review `git diff` and commit.
 set -euo pipefail
 
 OWNER="ChiefGyk3D"
@@ -29,7 +29,7 @@ update_one() {
   rm -rf "$root/upstream/$repo"
   mkdir -p "$root/upstream/$repo"
   git -C "$work/$repo" archive HEAD | tar -x -C "$root/upstream/$repo"
-  echo "    now at $sha  (record this in UPSTREAM.md)"
+  python3 "$root/scripts/upstream.py" record "$repo" "$sha"
 }
 
 if [[ $# -ge 1 ]]; then
