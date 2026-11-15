@@ -11,8 +11,9 @@ mark your own plan approved: hand it to `review-work`.
 
 ## Steps
 0. **Already under way?** If the project has existing work, don't plan from zero. Run
-   `catch-up-project` (it ends by calling this skill with the current state), or read
-   `PROJECT_STATUS.md` and plan only the remaining work.
+   `project-checkpoint` (its catch-up calls this skill with the current state), or read
+   `PROJECT_STATUS.md` and plan only the remaining work. Skip this step when
+   `project-checkpoint` called you.
 1. **Start from a brief.** If there isn't one, write it with `write-brief` (type: plan).
 2. **Look before planning.** Read what exists: repos, docs, calendars, prior plans, open
    issues. Note what's already done so you don't plan it twice.

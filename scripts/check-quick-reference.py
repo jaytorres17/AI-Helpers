@@ -8,8 +8,9 @@ Checks:
   1. cards        - every skill in plugins/ai-helpers/skills/ has a card
                     (data-skill="<name>"), and no card is for a skill that's gone
   2. version      - the page's version stamp matches plugin.json
-  3. reviewed     - each skill's file is unchanged since the page was last reviewed
-                    (per-skill fingerprints in <meta name="ai-helpers-reviewed">).
+  3. reviewed     - each skill's files are unchanged since the page was last reviewed
+                    (per-skill fingerprints in <meta name="ai-helpers-reviewed">, covering
+                    every file in the skill's folder, not only SKILL.md).
                     A skill whose behaviour changed may need its card updated even
                     when its name and the version didn't change.
   4. build id     - the page's build ID matches its own content, so the ID shown in
@@ -37,10 +38,15 @@ BUILD_SHOWN_RE = re.compile(r'(Build <strong class="build">)([^<]*)(</strong>)')
 
 
 def skill_fingerprints():
+    """One hash per skill, over every file in its folder (a skill can be split across files)."""
     prints = {}
-    for path in sorted((PLUGIN / "skills").glob("*/SKILL.md")):
-        data = path.read_bytes().replace(b"\r\n", b"\n")
-        prints[path.parent.name] = hashlib.sha256(data).hexdigest()[:8]
+    for skill_md in sorted((PLUGIN / "skills").glob("*/SKILL.md")):
+        folder = skill_md.parent
+        h = hashlib.sha256()
+        for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+            h.update(path.relative_to(folder).as_posix().encode("utf-8") + b"\0")
+            h.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+        prints[folder.name] = h.hexdigest()[:8]
     return prints
 
 

@@ -130,12 +130,14 @@ def check_plugin_shape():
             if ref not in skills:
                 problems.append(f"plugin shape: agents/{agent.name} refers to missing skill '{ref}'")
 
-    # Skills that tell Claude to use another skill by its backticked name
-    for skill_md in sorted((PLUGIN / "skills").glob("*/SKILL.md")):
-        text = skill_md.read_text(encoding="utf-8")
+    # Skills that tell Claude to use another skill by its backticked name, in any of the
+    # skill's files (a skill can be split into SKILL.md plus files it loads on demand)
+    for skill_file in sorted((PLUGIN / "skills").glob("*/**/*.md")):
+        text = skill_file.read_text(encoding="utf-8")
         for ref in re.findall(r"`([a-z]+(?:-[a-z]+)+)` skill", text):
             if ref not in skills:
-                problems.append(f"plugin shape: skills/{skill_md.parent.name} refers to missing skill '{ref}'")
+                rel = skill_file.relative_to(PLUGIN / "skills").as_posix()
+                problems.append(f"plugin shape: skills/{rel} refers to missing skill '{ref}'")
 
 
 def check_links():

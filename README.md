@@ -25,7 +25,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 **Skills, personas and agents.** A *skill* is a packaged set of instructions Claude loads when
 it's needed; every item below is one, and skills work on every Claude surface. Some skills are
 *personas*: roles with their own point of view and limits (planner, reviewer, devil's advocate,
-researcher, scheduler). The others are procedures (`write-brief`, `catch-up-project`,
+researcher, scheduler). The others are procedures (`write-brief`, `project-checkpoint`,
 `check-setup`), the rules (`working-principles`) or help (`guide`). An *agent* is a persona run as a separate helper with its own memory and tools, so its
 check is independent; it works in Claude Code and Cowork, not plain chat. Four personas have one.
 A persona isn't weaker than an agent (it's the same Claude); it just knows your whole
@@ -36,7 +36,7 @@ For an independent check in plain chat, start a fresh chat with only the brief a
 |---|---|---|:-:|:-:|:-:|:-:|
 | `guide` | – | Help on ai-helpers itself: what's installed now, what to type, and whether the quick reference is current | ✓ | ✓ | ✓ | ✓ |
 | `working-principles` | (shared rules) | Loaded by every persona: the principles and the report header | ✓ | ✓ | ✓ | ✓ |
-| `catch-up-project` | (runs them all) | **Picking up a project already in progress:** inventory → reconstructed goal → status review → devil's advocate → research → re-plan from today → `PROJECT_STATUS.md` | ✓ | ✓ | ✓ | ✓ |
+| `project-checkpoint` | (runs them all) | **One trigger for a project's life**, in three modes: *new* (brief → plan → independent check → `PROJECT_STATUS.md`), *catch-up* (inventory → reconstructed goal → status review → devil's advocate → research → re-plan → review of the re-plan → `PROJECT_STATUS.md`) and *refresh* (read and update the status file). Formerly `catch-up-project` | ✓ | ✓ | ✓ | ✓ |
 | `check-setup` | – | **Is this in the right place?** Chat vs Claude Project vs Cowork task vs scheduled task vs Claude Code; recommends stay / move / split and hands over cleanly | ✓ | ✓ | ✓ | ✓ |
 | `write-brief` | – | Scoping any task before starting | ✓ | ✓ | ✓ | ✓ |
 | `plan-project` | **planner** | Milestones, owners, dates, risks, decisions, review cadence | ✓ | ✓ | ✓ | ✓ |
@@ -58,20 +58,33 @@ write lessons where they'll be found → keep work in the right place → change
 time → one report shape. The full text is in
 `plugins/ai-helpers/skills/working-principles/SKILL.md`.
 
-### A project that's already started
-Say *"catch up on this project"*. `catch-up-project` runs every persona in order:
-1. **Inventory:** reads everything the project has left behind (files, repo, issues, docs, chats).
-2. **Reconstructs the goal** and **checks it with you** (at most 3 questions) before going on.
-3. **Reviewer:** sorts the work into *done – verified*, *done – claimed*, *in progress*,
-   *stalled*, *not started* and *off-plan*.
-4. **Devil's advocate:** what goes wrong first if nothing changes?
-5. **Researcher:** only for factual unknowns blocking the next steps.
-6. **Planner:** re-plans from today, keeping what's done, and lists the next three actions.
-7. Writes **`PROJECT_STATUS.md`** (after you OK it). That's the pickup point.
+### Starting or picking up a project
+Say *"project checkpoint"*, *"start a new project"* or *"catch up on this project"*.
+`project-checkpoint` looks at what exists, tells you which mode it proposes and what it found,
+and asks whether there's earlier work somewhere it can't see (or whether this is really a
+one-off, in which case it just writes a brief).
 
-After that, every session starts by reading `PROJECT_STATUS.md`. At the end of a session, say
-*"update the project status"*, which runs a quick refresh instead of the full catch-up. You can
-also schedule that refresh weekly. It's read-only and only posts when something changed.
+- **New** (nothing exists yet): brief, confirmed by you → research if something blocks the
+  plan → planner → the plan is reviewed (and challenged; as separate agents when the stakes
+  are high) → setup check → `PROJECT_STATUS.md`. A draft status file is saved as soon as you
+  confirm the brief, so an interrupted start picks up where it stopped.
+- **Catch-up** (work exists, no status file): every persona in order:
+  1. **Inventory:** reads everything the project has left behind (files, repo, issues, docs, chats).
+  2. **Reconstructs the goal** and **checks it with you** (at most 3 questions) before going on.
+  3. **Reviewer:** sorts the work into *done – verified*, *done – claimed*, *in progress*,
+     *stalled*, *not started* and *off-plan*.
+  4. **Devil's advocate:** what goes wrong first if nothing changes?
+  5. **Researcher:** only for factual unknowns blocking the next steps.
+  6. **Planner:** re-plans from today, keeping what's done, and lists the next three actions,
+     and a **reviewer** checks that re-plan.
+  7. Writes **`PROJECT_STATUS.md`** (after you OK it). That's the pickup point.
+- **Refresh** (a status file exists): the common case. At the start of a session it reads the
+  file and summarises what changed; at the end it updates the file by itself, with no agents
+  and no questions.
+
+Each mode is its own file in the skill's folder, so Claude reads only the one it needs. You can
+also say *"update the project status"* any time, or schedule a weekly refresh. It's read-only
+and only posts when something changed.
 
 ### Is this in the right place?
 Work often starts in a quick chat and grows. `check-setup` compares the work against each
@@ -83,17 +96,21 @@ it writes a handoff (`PROJECT_STATUS.md`) and tells you exactly how to start in 
 It comes back around three ways:
 - **In chat:** when signs pile up (repeat visits, re-explaining, a long thread, talk turning
   into doing or code, a rhythm appearing), Claude flags it in one line, at most once per session.
-- **On every catch-up and status refresh:** `PROJECT_STATUS.md` has a *Setup* section with
+- **On every project checkpoint:** `PROJECT_STATUS.md` has a *Setup* section with
   a next-check date.
 - **Monthly (optional):** a read-only scheduled task reviews the status files in one folder or
   repo and lists *stay / consider moving / consider retiring*.
 
-### A typical flow (new project)
-1. *"Write a brief for …"* → `write-brief`
-2. *"Plan it"* → planner → *"review the plan"* → reviewer → (if it's risky) *"challenge it"*
-3. Do the work, whether that's code, a doc or bookings.
-4. *"Review it against the brief"* → reviewer
-5. *"Set up a weekly check-in on this"* → `design-scheduled-task` → you approve → it's scheduled.
+### A typical flow
+1. *"Project checkpoint"* → `project-checkpoint` sets up the brief, plan, check and status file.
+2. Do the work, whether that's code, a doc or bookings.
+3. *"Review it against the brief"* → reviewer
+4. At the end of the session the status file updates itself; next time, start with
+   *"project checkpoint"* again.
+
+For a one-off task, skip the project: *"Write a brief for …"* → do it → *"review it against the
+brief"*. The skills also work one at a time (*"plan it"*, *"challenge it"*, *"set up a weekly
+check-in on this"*).
 
 ## Installing it
 
