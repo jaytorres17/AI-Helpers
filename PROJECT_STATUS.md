@@ -101,3 +101,4 @@ Why: it's software with checks and versions, used everywhere.   ·   Last checke
 | 2026-11-14 | PR #8 merged. Owner decided: skip enforcement and the weekly refresh for now; add the scan guard; upstream links only. v0.5.3 PR opened. |
 | 2026-11-14 | PR #9 merged (v0.5.3). The quick reference gained a "skills, personas and agents" section (owner's request), live as build ac2d87c9. |
 | 2026-11-15 | Corrected: agents work in Claude Code **and Cowork** (Anthropic's Cowork docs), not plain chat. The guide explains persona vs agent (same power, different knowledge) and the fresh-chat tip. catch-up-project updated. v0.5.4, build 62b7e986. |
+| 2026-11-15 | PR #10 merged (v0.5.4). Quick reference reordered to read in a straight line (concepts, prompts, flows, persona or agent, results, placement, principles, setup), with a numbered contents list; wording unchanged. Build cf0f0ac4. |
