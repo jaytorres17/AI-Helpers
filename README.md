@@ -22,6 +22,16 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 
 ## The personas
 
+**Skills, personas and agents.** A *skill* is a packaged set of instructions Claude loads when
+it's needed; every item below is one, and skills work on every Claude surface. Some skills are
+*personas*: roles with their own point of view and limits (planner, reviewer, devil's advocate,
+researcher, scheduler). The others are procedures (`write-brief`, `catch-up-project`,
+`check-setup`), the rules (`working-principles`) or help (`guide`). An *agent* is a persona run as a separate helper with its own memory and tools, so its
+check is independent; it works in Claude Code and Cowork, not plain chat. Four personas have one.
+A persona isn't weaker than an agent (it's the same Claude); it just knows your whole
+conversation, which helps for everyday work and can soften a check of work it helped make.
+For an independent check in plain chat, start a fresh chat with only the brief and the work.
+
 | Skill | Persona | Use it for | Code | Planning | Docs / research | Scheduled tasks |
 |---|---|---|:-:|:-:|:-:|:-:|
 | `guide` | – | Help on ai-helpers itself: what's installed now, what to type, and whether the quick reference is current | ✓ | ✓ | ✓ | ✓ |
@@ -35,7 +45,7 @@ projects, writing, research, and Cowork or scheduled tasks. It has two parts:
 | `research` | **researcher** | Sourced answers with confidence levels; you decide | ✓ | ✓ | ✓ | |
 | `design-scheduled-task` | **scheduler** | Safe unattended tasks: standalone prompt, read-only by default, quiet and failure rules | | ✓ | | ✓ |
 
-In Claude Code the four bold personas are also **agents** (subagents) that load their skill, so
+In Claude Code and Cowork the four bold personas are also **agents** (subagents) that load their skill, so
 you can say *"have the reviewer agent check this plan"* and it runs in its own context. For
 writing code, the main session (or DoIA's [`implementer`](https://github.com/ChiefGyk3D/department-of-internal-arguments/blob/main/roles/implementer.md)
 role) does the work and the ai-helpers reviewer checks it.

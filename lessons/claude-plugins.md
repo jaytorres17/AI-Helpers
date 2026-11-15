@@ -38,3 +38,13 @@
   asked the guide skill in chat, which said 0.5.1 (2026-11-14).
 - **Rule now:** "installed" isn't one thing. Ask the `guide` skill "what version of ai-helpers is
   installed?" in the place you're about to work, and start a new cloud session if it's behind.
+
+### Cowork runs plugin agents; plain chat doesn't (as far as the docs say) (2026-11-15)
+- **What happened:** the guide said agents were "Claude Code only". Checking before answering the
+  owner's question showed that was wrong for Cowork.
+- **How confirmed:** inferred from Anthropic's docs (2026-11-15): the Cowork product guide says
+  plugins can bundle subagents that each run in their own context window with their own tools
+  and permissions, and Cowork's plugin layout includes `agents/`. Not yet tested by running an
+  ai-helpers agent in Cowork. No source says plain chat runs plugin agents.
+- **Rule now:** say "agents work in Claude Code and Cowork". Mark this verified after the first
+  real Cowork run.

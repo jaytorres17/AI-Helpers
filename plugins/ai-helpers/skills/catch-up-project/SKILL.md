@@ -97,10 +97,12 @@ make one without the user's OK.
   short summary only if something changed, and is scheduled only after they approve it.
 
 ### Independence note
-In Claude Code, run steps 3 and 4 as separate agents (`reviewer`, then `devils-advocate`).
-Give each one the reconstructed brief and the inventory's sources, not your conclusions, so
-their review is independent. In chat or Cowork, do the steps in turn, but for steps 3 and 4
-re-check the sources themselves rather than relying on your own summary from step 1.
+Where agents are available (Claude Code and Cowork), run steps 3 and 4 as separate agents
+(`reviewer`, then `devils-advocate`). Give each one the reconstructed brief and the inventory's
+sources, not your conclusions, so their review is independent. In plain chat, do the steps in
+turn, and for steps 3 and 4 re-check the sources themselves rather than relying on your own
+summary from step 1. For a high-stakes project, suggest the user run the review in a fresh chat
+with only the brief and the sources.
 
 ## Quick refresh (when PROJECT_STATUS.md exists)
 1. Read `PROJECT_STATUS.md` first. Note its "last updated" date.
