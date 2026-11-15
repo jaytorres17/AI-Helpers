@@ -2,12 +2,12 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-helpers-version" content="0.6.0">
 <meta name="ai-helpers-reviewed" content="challenge:7cc871ac,check-setup:da53961e,design-scheduled-task:2e08a08d,guide:a44f45d4,plan-project:5a438f63,project-checkpoint:59490e5a,research:e7e7e50b,review-work:b91fe9ca,working-principles:d5315ddf,write-brief:bd8ff145">
-<meta name="ai-helpers-build" content="6717b303">
+<meta name="ai-helpers-build" content="62f112ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a learning order. Stamp and jump bar, then words, principles, sub-agents, places, the planning path, grouped "say this" cards, report format and setup. One column on phones, two-column card grids on wider screens. */
+/* Layout: a learning order. Stamp and jump bar, then words, principles, sub-agents, places, working on a project (project-checkpoint), individual skills, report format and setup. One column on phones, two-column card grids on wider screens. */
 :root {
   --bg: #f6f7f6;
   --surface: #ffffff;
@@ -149,25 +149,24 @@ h4 { font-family: var(--font-display); font-size: 0.98rem; margin: 0; }
 .card .meta a { text-decoration: none; font-weight: 500; }
 ol.steps.small { gap: 4px; font-size: 0.88rem; color: var(--muted); }
 .card .mode { font-family: var(--font-display); font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-top: 4px; }
-.card .also { font-size: 0.84rem; color: var(--muted); border-left: 2px solid var(--accent); padding-left: 8px; }
 </style>
 
 <!-- When a skill changes, check every place it is described: its card (the only element with
-     data-skill), the project-checkpoint card and "One trigger for a project", the terms and sub-agent sections if it is a persona
+     data-skill), the project-checkpoint mode lists in section 5, the terms and sub-agent sections if it is a persona
      or has an agent, and the places table for check-setup. Path chips link to #skill-<name>; they never
      carry data-skill. -->
 <div class="wrap">
   <header>
     <div class="eyebrow">Quick reference</div>
     <h1>AI-Helpers Field Guide</h1>
-    <p class="lede">How to work with Claude using your ai-helpers skills in chat, Cowork and Claude Code, read top to bottom: the words, the principles, when to use a sub-agent, where work should run, how to plan it, and what to say. Copy any prompt, paste it, and change the part in brackets.</p>
+    <p class="lede">How to work with Claude using your ai-helpers skills in chat, Cowork and Claude Code, read top to bottom: the words, the principles, when to use a sub-agent, where work should run, how to run a project with one trigger, and each skill on its own. Copy any prompt, paste it, and change the part in brackets.</p>
     <div class="stamp">
       <span>Describes <strong>ai-helpers v0.6.0</strong></span>
       <span>Updated <strong>2026-11-15</strong></span>
       <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.6.0.”</em></span>
     </div>
     <nav class="jump" aria-label="Sections">
-      <a href="#terms">Words</a><a href="#rules">Principles</a><a href="#check">Sub-agents</a><a href="#places">Where</a><a href="#path">Path</a><a href="#say">Say this</a><a href="#report">Results</a><a href="#setup">Install</a>
+      <a href="#terms">Words</a><a href="#rules">Principles</a><a href="#check">Sub-agents</a><a href="#places">Where</a><a href="#path">Projects</a><a href="#say">Skills</a><a href="#report">Results</a><a href="#setup">Install</a>
     </nav>
   </header>
 
@@ -283,115 +282,95 @@ ol.steps.small { gap: 4px; font-size: 0.88rem; color: var(--muted); }
   </section>
 
   <section aria-labelledby="path">
-    <div class="eyebrow">5 · Planning the work</div>
+    <div class="eyebrow">5 · Working on a project</div>
     <h2 id="path">One trigger for a project</h2>
-    <p class="when">Whether a project is new, under way, or one you're returning to, start with the same words. Claude works out where it stands, runs the personas that situation needs, and keeps a notes file, <strong>PROJECT_STATUS.md</strong>, that tells the next session where to start.</p>
+    <p class="when">Whether a project is new, under way, or one you're returning to, start with the same words. Claude works out where it stands, runs the skills that situation needs, and keeps a notes file, <strong>PROJECT_STATUS.md</strong>, that tells the next session where to start.</p>
     <div class="prompt"><span>Run a project checkpoint.</span><button class="copy" type="button">Copy</button></div>
-    <div class="card">
-      <h3>A project's life</h3>
-      <ol class="steps">
-        <li><strong>Checkpoint.</strong> Claude says what it found and which mode it proposes, and asks whether there's earlier work somewhere it can't see, or whether this is really a one-off (then it just writes a brief). <a class="use" href="#skill-project-checkpoint">project-checkpoint</a></li>
-        <li><strong>Do the work.</strong></li>
-        <li><strong>Review the result</strong> against the brief. <a class="use" href="#skill-review-work">review-work</a></li>
-        <li><strong>Status updates itself</strong> when the session wraps up: Claude refreshes the file, records lessons, and checks the setup when its check date has passed. To do it any time:
-          <div class="prompt"><span>Update the project status.</span><button class="copy" type="button">Copy</button></div>
-        </li>
-        <li><strong>Next session, checkpoint again.</strong> With a status file in place, it's a quick refresh.</li>
-      </ol>
+    <div class="grid">
+      <div class="card">
+        <h3>A project's life</h3>
+        <ol class="steps">
+          <li><strong>Checkpoint.</strong> Claude says what it found and which mode it proposes, and asks whether there's earlier work somewhere it can't see, or whether this is really a one-off (then it just writes a brief).</li>
+          <li><strong>Do the work.</strong></li>
+          <li><strong>Review the result</strong> against the brief. <a class="use" href="#skill-review-work">review-work</a></li>
+          <li><strong>Status updates itself</strong> when the session wraps up: Claude refreshes the file, records lessons, and checks the setup when its check date has passed. To do it any time:
+            <div class="prompt"><span>Update the project status.</span><button class="copy" type="button">Copy</button></div>
+          </li>
+          <li><strong>Next session, checkpoint again.</strong> With a status file in place, it's a quick refresh.</li>
+        </ol>
+      </div>
+      <div class="card" id="skill-project-checkpoint" data-skill="project-checkpoint">
+        <h3>What each mode runs</h3>
+        <p class="mode">New</p>
+        <p class="when">When nothing exists yet, or only an empty folder or repo.</p>
+        <ol class="steps small">
+          <li><a class="use" href="#skill-write-brief">write-brief</a> pins down the goal; you confirm it, and a draft status file is saved.</li>
+          <li><a class="use" href="#skill-research">researcher</a> answers questions that block the plan, if any.</li>
+          <li><a class="use" href="#skill-plan-project">planner</a> writes the plan.</li>
+          <li><a class="use" href="#skill-review-work">reviewer</a> and <a class="use" href="#skill-challenge">devil's advocate</a> check it: one pass for low stakes, two separate agents for high.</li>
+          <li><a class="use" href="#skill-check-setup">check-setup</a> says where the work should live.</li>
+        </ol>
+        <p class="mode">Catch-up</p>
+        <p class="when">When work exists but there's no status file.</p>
+        <ol class="steps small">
+          <li><a class="use" href="#skill-research">researcher</a> takes stock of everything the project has left behind.</li>
+          <li><a class="use" href="#skill-write-brief">write-brief</a> rebuilds the goal from it, and checks it with you.</li>
+          <li><a class="use" href="#skill-review-work">reviewer</a> sorts the work into done, in progress, stalled and not started.</li>
+          <li><a class="use" href="#skill-challenge">devil's advocate</a> asks what goes wrong first if nothing changes.</li>
+          <li><a class="use" href="#skill-research">researcher</a> answers open questions, if any block the next steps.</li>
+          <li><a class="use" href="#skill-plan-project">planner</a> re-plans from today, and the <a class="use" href="#skill-review-work">reviewer</a> checks that plan.</li>
+          <li><a class="use" href="#skill-check-setup">check-setup</a> checks the project is in the right place.</li>
+        </ol>
+        <p class="mode">Refresh</p>
+        <p class="when">When a status file exists. Reads it and summarises what changed at the start of a session; updates it by itself at the end. No agents, no questions. It runs <a class="use" href="#skill-check-setup">check-setup</a> only when the check date has passed.</p>
+        <p class="when">New and Catch-up end by saving PROJECT_STATUS.md once you agree. In Claude Code and Cowork, the review and challenge steps run as separate <a href="#check">agents</a> so the check is independent.</p>
+        <div class="meta"><span><code>project-checkpoint</code> · procedure that runs the personas · formerly catch-up-project</span></div>
+      </div>
     </div>
-    <div class="table-wrap">
-      <table class="fit">
-        <thead><tr><th>Mode</th><th>When</th><th>What happens</th></tr></thead>
-        <tbody>
-          <tr><td>New</td><td>Nothing exists yet, or only an empty folder or repo</td><td>Brief (you confirm it), plan, an independent check of the plan, setup check, then the status file</td></tr>
-          <tr><td>Catch-up</td><td>Work exists but there's no status file</td><td>Every persona in turn works out what's really done, what was meant and what's next, then writes the status file</td></tr>
-          <tr><td>Refresh</td><td>A status file exists</td><td>Reads it and summarises what changed at the start of a session; updates it at the end. No agents, no questions</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="when">The skills each mode runs are on the <a href="#skill-project-checkpoint">project-checkpoint card</a>. Every skill also works on its own.</p>
   </section>
 
   <section aria-labelledby="say">
-    <div class="eyebrow">6 · What to say</div>
-    <h2 id="say">A prompt for each skill</h2>
-    <p class="when">The ten skills, grouped in the same order as the paths above. Every card has the same parts: the situation, a prompt to copy, what Claude does, and below the line, the skill's name and type and where to go next.</p>
+    <div class="eyebrow">6 · Individual skills</div>
+    <h2 id="say">One skill at a time</h2>
+    <p class="when">Every skill also works on its own, for a one-off task or a single step outside a checkpoint. Each card has the same parts: the situation, a prompt to copy, what Claude does, and below the line, the skill's name and type and where to go next.</p>
 
-    <div class="group" id="g-start">
-      <div class="group-head"><h3>Starting</h3><p>Before any work begins, or when you return to it.</p></div>
+    <div class="group" id="g-plan">
+      <div class="group-head"><h3>Scope and plan</h3><p>Pinning down a task, planning it, and finding out what you need to know.</p></div>
       <div class="grid">
-        <div class="card" id="skill-project-checkpoint" data-skill="project-checkpoint">
-          <h4>Starting, picking up or returning to a project</h4>
-          <div class="prompt"><span>Run a project checkpoint.</span><button class="copy" type="button">Copy</button></div>
-          <p class="when">Claude proposes a mode from what it finds, then runs these skills in turn:</p>
-          <p class="mode">New</p>
-          <ol class="steps small">
-            <li><a class="use" href="#skill-write-brief">write-brief</a> pins down the goal; you confirm it, and a draft status file is saved.</li>
-            <li><a class="use" href="#skill-research">researcher</a> answers questions that block the plan, if any.</li>
-            <li><a class="use" href="#skill-plan-project">planner</a> writes the plan.</li>
-            <li><a class="use" href="#skill-review-work">reviewer</a> and <a class="use" href="#skill-challenge">devil's advocate</a> check it: one pass for low stakes, two separate agents for high.</li>
-            <li><a class="use" href="#skill-check-setup">check-setup</a> says where the work should live.</li>
-          </ol>
-          <p class="mode">Catch-up</p>
-          <ol class="steps small">
-            <li><a class="use" href="#skill-research">researcher</a> takes stock of everything the project has left behind.</li>
-            <li><a class="use" href="#skill-write-brief">write-brief</a> rebuilds the goal from it, and checks it with you.</li>
-            <li><a class="use" href="#skill-review-work">reviewer</a> sorts the work into done, in progress, stalled and not started.</li>
-            <li><a class="use" href="#skill-challenge">devil's advocate</a> asks what goes wrong first if nothing changes.</li>
-            <li><a class="use" href="#skill-research">researcher</a> answers open questions, if any block the next steps.</li>
-            <li><a class="use" href="#skill-plan-project">planner</a> re-plans from today, and the <a class="use" href="#skill-review-work">reviewer</a> checks that plan.</li>
-            <li><a class="use" href="#skill-check-setup">check-setup</a> checks the project is in the right place.</li>
-          </ol>
-          <p class="mode">Refresh</p>
-          <p class="when">Reads the status file and summarises what changed; at the end of the session, updates it by itself. It runs <a class="use" href="#skill-check-setup">check-setup</a> only when the check date has passed.</p>
-          <p class="when">New and Catch-up end by saving PROJECT_STATUS.md once you agree. In Claude Code and Cowork, the review and challenge steps run as separate <a href="#check">agents</a> so the check is independent.</p>
-          <div class="meta"><span><code>project-checkpoint</code> · procedure that runs the personas · formerly catch-up-project</span><a href="#path">See: one trigger for a project →</a></div>
-        </div>
         <div class="card" id="skill-write-brief" data-skill="write-brief">
           <h4>A one-off task, or just the brief</h4>
           <div class="prompt"><span>Write a brief for [what I want to do] before we start.</span><button class="copy" type="button">Copy</button></div>
           <p class="when">Claude pins down the goal, what's in and out, what “done” means, and when to stop and ask. For work in a GitHub repo, it also asks which automatic checks guard it.</p>
-          <p class="also">In a <a href="#skill-project-checkpoint">project checkpoint</a>: writes the brief in New mode, and rebuilds it from what exists in Catch-up.</p>
           <div class="meta"><span><code>write-brief</code> · procedure</span><a href="#skill-plan-project">Next: plan it →</a></div>
         </div>
-      </div>
-    </div>
-
-    <div class="group" id="g-plan">
-      <div class="group-head"><h3>Planning</h3><p>Deciding what to do and finding out what you need to know.</p></div>
-      <div class="grid">
         <div class="card" id="skill-plan-project" data-skill="plan-project">
           <h4>Planning it out</h4>
           <div class="prompt"><span>Plan this project: milestones, owners, dates, risks and the next three actions.</span><button class="copy" type="button">Copy</button></div>
           <p class="when">Claude writes the plan, and a brief first if there isn't one. For a GitHub repo, it also suggests checks to add (tests, a secret scan) and whether your GitHub plan can require them before merging.</p>
-          <p class="also">In a <a href="#skill-project-checkpoint">project checkpoint</a>: writes the plan in New mode, and re-plans from today in Catch-up.</p>
           <div class="meta"><span><code>plan-project</code> · persona: planner · has agent</span><a href="#skill-review-work">Next: review it →</a></div>
         </div>
         <div class="card" id="skill-research" data-skill="research">
           <h4>Finding something out</h4>
           <div class="prompt"><span>Research [question]. Cite sources and say how confident you are.</span><button class="copy" type="button">Copy</button></div>
           <p class="when">Claude gives options and trade-offs with sources, and leaves the decision to you. Use it any time, not only while planning.</p>
-          <p class="also">In a <a href="#skill-project-checkpoint">project checkpoint</a>: answers questions that block the plan; in Catch-up, also takes stock of what exists.</p>
           <div class="meta"><span><code>research</code> · persona: researcher · has agent</span></div>
         </div>
       </div>
     </div>
 
     <div class="group" id="g-check">
-      <div class="group-head"><h3>Checking</h3><p>Before you trust, ship or spend on something. For fresh eyes, <a href="#check">use a sub-agent</a>.</p></div>
+      <div class="group-head"><h3>Check</h3><p>Before you trust, ship or spend on something. For fresh eyes, <a href="#check">use a sub-agent</a>.</p></div>
       <div class="grid">
         <div class="card" id="skill-review-work" data-skill="review-work">
           <h4>Checking finished work</h4>
           <div class="prompt"><span>Review this against the brief. Give both verdicts and number the findings.</span><button class="copy" type="button">Copy</button></div>
           <p class="when">Claude checks code, plans, documents, research or a scheduled task against its brief, and ranks each finding blocking, important or minor.</p>
-          <p class="also">In a <a href="#skill-project-checkpoint">project checkpoint</a>: checks the plan in every mode that makes one, and in Catch-up first sorts the work by status. A separate agent where available.</p>
           <div class="meta"><span><code>review-work</code> · persona: reviewer · has agent</span><a href="#skill-challenge">Next, if risky: challenge →</a></div>
         </div>
         <div class="card" id="skill-challenge" data-skill="challenge">
           <h4>Before anything risky or costly</h4>
           <div class="prompt"><span>Play devil's advocate on this. What breaks first?</span><button class="copy" type="button">Copy</button></div>
           <p class="when">Claude hunts for failure modes, hidden costs and wrong assumptions. Run it after the review, not instead of it, when money, security, or a public or irreversible step is involved.</p>
-          <p class="also">In a <a href="#skill-project-checkpoint">project checkpoint</a>: challenges the new plan, or where an existing project is heading. A separate agent where available, for high stakes.</p>
           <div class="meta"><span><code>challenge</code> · persona: devil's advocate · has agent</span></div>
         </div>
       </div>
@@ -410,7 +389,6 @@ ol.steps.small { gap: 4px; font-size: 0.88rem; color: var(--muted); }
           <h4>Is this the right place?</h4>
           <div class="prompt"><span>Is this in the right place, or should it move to a Project, Cowork or Claude Code?</span><button class="copy" type="button">Copy</button></div>
           <p class="when">Claude recommends stay, move or split, and writes the handoff if you agree.</p>
-          <p class="also">In a <a href="#skill-project-checkpoint">project checkpoint</a>: runs in New and Catch-up, and in Refresh when its check date has passed.</p>
           <div class="meta"><span><code>check-setup</code> · procedure</span><a href="#places">See: where work should live →</a></div>
         </div>
       </div>
@@ -473,7 +451,7 @@ NEEDS YOU:     only logins, irreversible steps, spending, open choices</pre>
     <p class="note"><strong>Keeping this page fresh:</strong> the master copy is <code>docs/quick-reference.html</code> in the AI-Helpers repo. A check on every pull request fails if a skill is added, renamed or changed without this page being reviewed. The build ID in the footer identifies this exact version: if it matches the footer of <code>docs/quick-reference.html</code> in the repo, this page is current.</p>
   </section>
 
-  <footer>Build <strong class="build">6717b303</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
+  <footer>Build <strong class="build">62f112ff</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
 </div>
 
 <script>
