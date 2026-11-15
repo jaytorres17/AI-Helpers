@@ -1,8 +1,8 @@
 <title>AI-Helpers Field Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="ai-helpers-version" content="0.5.3">
-<meta name="ai-helpers-reviewed" content="catch-up-project:3042e4ed,challenge:3430bda3,check-setup:a0a1ae32,design-scheduled-task:22f04575,guide:5ab5bad7,plan-project:c1aba940,research:7b0202e3,review-work:20778cf5,working-principles:6cfc0047,write-brief:b4b36136">
-<meta name="ai-helpers-build" content="ac2d87c9">
+<meta name="ai-helpers-version" content="0.5.4">
+<meta name="ai-helpers-reviewed" content="catch-up-project:5101925a,challenge:3430bda3,check-setup:a0a1ae32,design-scheduled-task:22f04575,guide:5ab5bad7,plan-project:c1aba940,research:7b0202e3,review-work:20778cf5,working-principles:6cfc0047,write-brief:b4b36136">
+<meta name="ai-helpers-build" content="62b7e986">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -123,9 +123,9 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
     <h1>AI-Helpers Field Guide</h1>
     <p class="lede">What to say to Claude to use your ai-helpers personas in chat, Cowork and Claude Code. Copy a prompt, paste it, and change the part in brackets.</p>
     <div class="stamp">
-      <span>Describes <strong>ai-helpers v0.5.3</strong></span>
-      <span>Updated <strong>2026-11-14</strong></span>
-      <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.5.3.”</em></span>
+      <span>Describes <strong>ai-helpers v0.5.4</strong></span>
+      <span>Updated <strong>2026-11-15</strong></span>
+      <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.5.4.”</em></span>
     </div>
   </header>
 
@@ -213,7 +213,7 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
         <div class="prompt"><span>Act as the reviewer and check this against the brief.</span><button class="copy" type="button">Copy</button></div>
       </div>
       <div class="card">
-        <span class="term">Agent · Claude Code only</span>
+        <span class="term">Agent · Claude Code and Cowork</span>
         <h3>A persona run as a separate helper</h3>
         <p class="when">It gets its own fresh memory and only the tools it needs, and it hasn't seen the work being made, so its check is truly independent. Four personas have an agent.</p>
         <div class="prompt"><span>Have the reviewer agent check this.</span><button class="copy" type="button">Copy</button></div>
@@ -221,7 +221,7 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
     </div>
     <div class="table-wrap">
       <table class="fit">
-        <thead><tr><th>Skill</th><th>What it is</th><th>Agent (Claude Code)</th></tr></thead>
+        <thead><tr><th>Skill</th><th>What it is</th><th>Agent (Code, Cowork)</th></tr></thead>
         <tbody>
           <tr><td>plan-project</td><td><span class="kind persona">Persona: planner</span></td><td>planner</td></tr>
           <tr><td>review-work</td><td><span class="kind persona">Persona: reviewer</span></td><td>reviewer</td></tr>
@@ -236,7 +236,31 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
         </tbody>
       </table>
     </div>
-    <p class="when"><strong>Why it matters:</strong> in chat and Cowork it's one Claude changing hats, so for an important check ask it to re-read the sources rather than its own summary. In Claude Code, ask for the agent when you want a check from a helper that didn't do the work.</p>
+    <h3>Persona or agent? Same power, different knowledge</h3>
+    <p class="when">A persona in your conversation isn't weaker than an agent: it's the same Claude with the same abilities. The difference is what it knows while it works.</p>
+    <div class="table-wrap">
+      <table class="fit">
+        <thead><tr><th></th><th>Persona in the conversation</th><th>Agent</th></tr></thead>
+        <tbody>
+          <tr><td>Knows</td><td>Everything you've discussed: goals, decisions, preferences</td><td>Only the brief and the sources it's given</td></tr>
+          <tr><td>Questions</td><td>Can ask you as it goes</td><td>Can't; puts them in its report</td></tr>
+          <tr><td>Independence</td><td>May go easier on work it helped make</td><td>Fresh eyes: it didn't see the work being made</td></tr>
+          <tr><td>Cost</td><td>Faster and cheaper</td><td>More time and usage; a thin brief gets a thin review</td></tr>
+          <tr><td>Works in</td><td>Everywhere</td><td>Claude Code and Cowork; not plain chat</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="fit">
+        <thead><tr><th>Situation</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Everyday drafting, planning, quick checks</td><td>The persona, right in the conversation</td></tr>
+          <tr><td>Checking work Claude just helped make, when the stakes are real</td><td>The agent, in Claude Code or Cowork</td></tr>
+          <tr><td>In plain chat, but you want an independent check</td><td>A fresh chat: paste only the brief and the work, then ask for the review (prompt below)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prompt"><span>Review this against the brief as someone who didn't make it. Check the work and the sources themselves, not any summary of them.</span><button class="copy" type="button">Copy</button></div>
   </section>
 
   <section aria-labelledby="flows">
@@ -354,7 +378,7 @@ NEEDS YOU:     only logins, irreversible steps, spending, open choices</pre>
     <p class="note"><strong>Keeping this page fresh:</strong> the master copy is <code>docs/quick-reference.html</code> in the AI-Helpers repo. A check on every pull request fails if a skill is added, renamed or changed without this page being reviewed. The build ID in the footer identifies this exact version: if it matches the footer of <code>docs/quick-reference.html</code> in the repo, this page is current.</p>
   </section>
 
-  <footer>Build <strong class="build">ac2d87c9</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
+  <footer>Build <strong class="build">62b7e986</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
 </div>
 
 <script>

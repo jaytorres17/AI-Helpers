@@ -1,5 +1,5 @@
 # Project status: AI-Helpers
-Last updated: 2026-11-14 by Claude (session close)   ·   Last activity seen: 2026-11-14 (PR #7 merged)
+Last updated: 2026-11-15 by Claude (session close)   ·   Last activity seen: 2026-11-14 (PR #7 merged)
 
 ## Goal (brief)
 One personal toolkit that applies the Department of Internal Arguments and Scrum Around and Find
@@ -88,6 +88,7 @@ Why: it's software with checks and versions, used everywhere.   ·   Last checke
 - Tool lessons: [lessons/github-actions.md](lessons/github-actions.md) (Free private repos can't require checks) and [lessons/claude-plugins.md](lessons/claude-plugins.md) (a cloud session can load an older copy).
 
 ## Not verified
+- That an ai-helpers agent actually runs in Cowork. Anthropic's docs say plugin agents are supported; first real use will tell.
 - That chat, Cowork and phone show the plugin's skills at all on the current version.
 - Who receives the monthly upstream failure email (GitHub's docs disagree).
 - Token cost of the plugin per session.
@@ -99,3 +100,4 @@ Why: it's software with checks and versions, used everywhere.   ·   Last checke
 | 2026-11-14 | Owner confirmed chat has v0.5.1 (the stale copy was only in the cloud session). v0.5.2 hardening PR opened from the catch-up findings. |
 | 2026-11-14 | PR #8 merged. Owner decided: skip enforcement and the weekly refresh for now; add the scan guard; upstream links only. v0.5.3 PR opened. |
 | 2026-11-14 | PR #9 merged (v0.5.3). The quick reference gained a "skills, personas and agents" section (owner's request), live as build ac2d87c9. |
+| 2026-11-15 | Corrected: agents work in Claude Code **and Cowork** (Anthropic's Cowork docs), not plain chat. The guide explains persona vs agent (same power, different knowledge) and the fresh-chat tip. catch-up-project updated. v0.5.4, build 62b7e986. |
