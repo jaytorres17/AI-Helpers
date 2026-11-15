@@ -13,12 +13,12 @@ ChiefGyk3D) and generalized beyond code.
 ## 1. Check where things stand first
 If the work belongs to a project that's already under way (existing files, history, a plan,
 or a `PROJECT_STATUS.md`), don't start from zero. Read `PROJECT_STATUS.md` if there is one;
-otherwise run the `catch-up-project` skill before briefing or planning anything new. Check the
+otherwise run the `project-checkpoint` skill before briefing or planning anything new. Check the
 lessons (principle 13) for the tools and services involved.
 
 **Close every work session with a status update, without being asked.** When the work on a
 project is wrapping up (a deliverable is done, the user says thanks, done, merged or "that's all",
-or the conversation is clearly ending), run the quick refresh from `catch-up-project` and update
+or the conversation is clearly ending), run `project-checkpoint` in Refresh mode and update
 `PROJECT_STATUS.md`. Say so in one line ("Updated PROJECT_STATUS.md: …"). Updating the record is
 part of the work, so it needs no approval. Don't commit or push it unless that's already part of
 the work. If you can't write the file here, give the user the updated text to paste. If there's

@@ -1,6 +1,6 @@
 ---
 name: check-setup
-description: Decide where a piece of work should live (a regular chat, a Claude Project, a Cowork task, a Cowork scheduled task, or Claude Code) and whether the current setup is still the efficient one. Recommends stay, move or split, and hands the work over cleanly if the user agrees. Use when a chat is growing beyond a quick question, when the kind of work changes (talking to doing, or doing to building code), during project catch-ups and status refreshes, on a recurring setup review, or when the user asks "should this be a project?" or "is this the right place for this?"
+description: Decide where a piece of work should live (a regular chat, a Claude Project, a Cowork task, a Cowork scheduled task, or Claude Code) and whether the current setup is still the efficient one. Recommends stay, move or split, and hands the work over cleanly if the user agrees. Use when a chat is growing beyond a quick question, when the kind of work changes (talking to doing, or doing to building code), during project checkpoints and status refreshes, on a recurring setup review, or when the user asks "should this be a project?" or "is this the right place for this?"
 ---
 
 # Check the setup: is this the right place for this work?
@@ -64,7 +64,7 @@ to a Claude Project?"* Raise it at most once per session unless things change; d
 
 ## Handing work over to the new place
 1. **Write the handoff.** If a `PROJECT_STATUS.md` exists, update it. If not, write one with
-   `catch-up-project` (it's built for exactly this). It must include the goal, decisions made
+   `project-checkpoint` (it's built for exactly this). It must include the goal, decisions made
    so far and why, the current state, the next three actions, open questions, and where all
    files and links are.
 2. **List what to bring:** files, instructions or preferences to add to the new place, and
@@ -74,11 +74,11 @@ to a Claude Project?"* Raise it at most once per session unless things change; d
    refresh"*).
 4. **Leave a pointer** in the old place: one line saying where the work moved and when, so
    nobody continues the old thread by accident.
-5. **First session in the new place:** start with a quick refresh from `catch-up-project`
+5. **First session in the new place:** start with `project-checkpoint` (Refresh mode)
    to confirm nothing was lost in the move.
 
 ## Recurring setup review
-- Every `catch-up-project` run and quick refresh includes this check (the *Setup* section of
+- Every `project-checkpoint` run, in every mode, includes this check (the *Setup* section of
   `PROJECT_STATUS.md`).
 - **Optional monthly review:** offer a scheduled task (designed with `design-scheduled-task`)
   that reads the `PROJECT_STATUS.md` files in one agreed folder or repo, checks each project's

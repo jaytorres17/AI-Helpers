@@ -54,7 +54,7 @@ these skills at employer data.**
    – Done means: each says 0.5.3, and the live quick-reference footer matches the repo's build ID.
 2. **Watch the first secret scan on the new PR.** Owner (Claude can check it for you). The check's summary page should say "N commit(s) in range" with N above 0.
    – Done means: the line shows a number above 0, and no leaks.
-3. **Run the 3rd real project.** Owner. Pick it by **2026-11-28** and start with "Catch up on this project" or "Write a brief for …". Note rough edges in that project's `PROJECT_STATUS.md`.
+3. **Run the 3rd real project.** Owner. Pick it by **2026-11-28** and start with "Project checkpoint". Note rough edges in that project's `PROJECT_STATUS.md`.
    – Done means: 3 of 3, with the rough edges listed and either fixed or parked here.
 
 ## Open decisions
@@ -101,3 +101,5 @@ Why: it's software with checks and versions, used everywhere.   ·   Last checke
 | 2026-11-14 | PR #8 merged. Owner decided: skip enforcement and the weekly refresh for now; add the scan guard; upstream links only. v0.5.3 PR opened. |
 | 2026-11-14 | PR #9 merged (v0.5.3). The quick reference gained a "skills, personas and agents" section (owner's request), live as build ac2d87c9. |
 | 2026-11-15 | Corrected: agents work in Claude Code **and Cowork** (Anthropic's Cowork docs), not plain chat. The guide explains persona vs agent (same power, different knowledge) and the fresh-chat tip. catch-up-project updated. v0.5.4, build 62b7e986. |
+| 2026-11-15 | v0.6.0: `catch-up-project` renamed `project-checkpoint` and split by mode (new / catch-up / refresh), with a review of every plan it makes. Design reviewed by the reviewer and devil's-advocate agents first. Quick reference reorganised into a learning order (words → principles → sub-agents → places → planning → prompts). Checks now fingerprint every file in a skill's folder. Build 6717b303. |
+| 2026-11-15 | Quick reference: project-checkpoint and its mode lists moved into section 5 (working on a project); section 6 is now individual skills, without per-card checkpoint notes. Build 62f112ff. |

@@ -14,9 +14,10 @@ fall behind.
    line in plain words and one example of what to type. If you can see the plugin's version
    (in `plugin.json`, the plugin page, or `claude plugin list`), say it. If you can't, say so.
 2. Group them by situation:
-   - **Starting something new:** write-brief → plan-project
-   - **Picking up something already started:** catch-up-project (or a quick refresh if a
-     `PROJECT_STATUS.md` exists)
+   - **Starting, picking up or refreshing a project:** project-checkpoint (it picks new,
+     catch-up or refresh mode itself)
+   - **A one-off task, not a project:** write-brief, then review-work after
+   - **Planning on its own:** plan-project
    - **Checking work:** review-work, then challenge for anything high-stakes
    - **Finding things out:** research
    - **Recurring work:** design-scheduled-task

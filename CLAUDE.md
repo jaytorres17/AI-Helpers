@@ -9,7 +9,9 @@ commit each was last reviewed at (`UPSTREAM.md`). There are no upstream copies i
 2. Update `docs/quick-reference.html`: one card per skill (`data-skill="<name>"`), the
    `ai-helpers-version` meta tag, the visible "ai-helpers vX.Y.Z" stamp, and the "Updated" date.
    **Read every changed skill** and update its card if what it does changed, even when its
-   name and the version didn't. Then run `python3 scripts/check-quick-reference.py --stamp`,
+   name and the version didn't. CI only sees the cards, so also check the places a skill is
+   described outside its own card: the project-checkpoint mode lists in section 5 and the sub-agent
+   tables. Then run `python3 scripts/check-quick-reference.py --stamp`,
    which records the skills as reviewed and sets the page's build ID.
 3. Run the checks:
    - `python3 scripts/check-quick-reference.py` (must print "current")

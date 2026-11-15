@@ -9,9 +9,10 @@ Follow the `working-principles` skill. A brief is the contract the work is check
 so a reviewer can tell whether it's done without asking the author.
 
 ## Steps
-0. **Project already under way?** If there's existing work and no `PROJECT_STATUS.md`, run
-   `catch-up-project` first. It reconstructs the brief from what exists. If the status file
-   exists, read it and brief only the *next* piece of work.
+0. **Part of a project?** If there's existing work and no `PROJECT_STATUS.md`, run
+   `project-checkpoint` first. It reconstructs the brief from what exists. If the status file
+   exists, read it and brief only the *next* piece of work. Skip this step when
+   `project-checkpoint` called you.
 1. Read what already exists (the repo, the doc, the prior plan, the calendar) before asking
    questions. Don't ask what you can find out yourself.
 2. Fill every field below. If something is unknown and the user isn't available, write your

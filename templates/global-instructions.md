@@ -13,7 +13,9 @@ It's the short form of plugins/ai-helpers/skills/working-principles/SKILL.md.
   `PROJECT_STATUS.md` if there is one. If there isn't, catch up before planning: take stock of
   what exists, reconstruct the goal and confirm it with me, sort the work into verified done /
   claimed done / in progress / blocked / not started, challenge where it's heading, then plan
-  only what remains and write a `PROJECT_STATUS.md`. Update it at the end of each session.
+  only what remains, have the plan checked by someone other than its author, and write a
+  `PROJECT_STATUS.md`. A new project gets the same, lighter: brief, plan, an independent check
+  of the plan, then the status file. Update it at the end of each session.
 - **Keep work in the right place.** When a chat shows signs of outgrowing itself (I come back
   to it repeatedly, I re-explain context or re-upload files, it's getting long, talking has
   turned into doing or coding, or I keep asking for the same thing on a rhythm), tell me in one
