@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-helpers-version" content="0.5.4">
 <meta name="ai-helpers-reviewed" content="catch-up-project:5101925a,challenge:3430bda3,check-setup:a0a1ae32,design-scheduled-task:22f04575,guide:5ab5bad7,plan-project:c1aba940,research:7b0202e3,review-work:20778cf5,working-principles:6cfc0047,write-brief:b4b36136">
-<meta name="ai-helpers-build" content="62b7e986">
+<meta name="ai-helpers-build" content="cf0f0ac4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -108,6 +108,15 @@ table.fit td:first-child { white-space: normal; overflow-wrap: normal; }
 .kind.persona { color: var(--accent); background: var(--accent-soft); border-color: transparent; font-weight: 600; }
 .term { font-family: var(--font-display); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 
+.toc ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 8px; counter-reset: toc; }
+.toc li { counter-increment: toc; }
+.toc a { display: inline-block; font-size: 0.84rem; text-decoration: none; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; }
+.toc a::before { content: counter(toc) ". "; color: var(--muted); }
+.toc a:hover { border-color: var(--accent); color: var(--accent); }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+section { scroll-margin-top: 16px; }
+
 ul.rules { margin: 0; padding-left: 1.1em; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 24px; }
 ul.rules li::marker { color: var(--accent); }
 
@@ -128,6 +137,61 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
       <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.5.4.”</em></span>
     </div>
   </header>
+
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#terms">How it fits together</a></li>
+      <li><a href="#say">One prompt per situation</a></li>
+      <li><a href="#flows">Putting them together</a></li>
+      <li><a href="#choose">Persona or agent?</a></li>
+      <li><a href="#report">Reading results</a></li>
+      <li><a href="#places">Where work should live</a></li>
+      <li><a href="#rules">The principles</a></li>
+      <li><a href="#setup">Install and update</a></li>
+    </ol>
+  </nav>
+
+  <section aria-labelledby="terms">
+    <div class="eyebrow">How it fits together</div>
+    <h2 id="terms">Three words, three meanings</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="term">Skill · the container</span>
+        <h3>A packaged set of instructions</h3>
+        <p class="when">Claude loads one when it fits the task, or when you name it. Every item on this page is a skill. Skills work everywhere: chat, Cowork, Claude Code and your phone.</p>
+        <div class="prompt"><span>Use the review-work skill on this.</span><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="card">
+        <span class="term">Persona · a role</span>
+        <h3>A point of view with limits</h3>
+        <p class="when">Some skills make Claude play a role: the reviewer doesn't approve its own work, the researcher doesn't decide for you. Other skills are procedures (a brief, a catch-up) or the rules everything follows.</p>
+        <div class="prompt"><span>Act as the reviewer and check this against the brief.</span><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="card">
+        <span class="term">Agent · Claude Code and Cowork</span>
+        <h3>A persona run as a separate helper</h3>
+        <p class="when">It gets its own fresh memory and only the tools it needs, and it hasn't seen the work being made, so its check is truly independent. Four personas have an agent.</p>
+        <div class="prompt"><span>Have the reviewer agent check this.</span><button class="copy" type="button">Copy</button></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="fit">
+        <thead><tr><th>Skill</th><th>What it is</th><th>Agent (Code, Cowork)</th></tr></thead>
+        <tbody>
+          <tr><td>plan-project</td><td><span class="kind persona">Persona: planner</span></td><td>planner</td></tr>
+          <tr><td>review-work</td><td><span class="kind persona">Persona: reviewer</span></td><td>reviewer</td></tr>
+          <tr><td>challenge</td><td><span class="kind persona">Persona: devil's advocate</span></td><td>devils-advocate</td></tr>
+          <tr><td>research</td><td><span class="kind persona">Persona: researcher</span></td><td>researcher</td></tr>
+          <tr><td>design-scheduled-task</td><td><span class="kind persona">Persona: scheduler</span></td><td>none</td></tr>
+          <tr><td>catch-up-project</td><td><span class="kind">Procedure that runs the personas in order</span></td><td>none (uses the four agents)</td></tr>
+          <tr><td>write-brief</td><td><span class="kind">Procedure</span></td><td>none</td></tr>
+          <tr><td>check-setup</td><td><span class="kind">Procedure</span></td><td>none</td></tr>
+          <tr><td>working-principles</td><td><span class="kind">The rules every persona follows</span></td><td>none</td></tr>
+          <tr><td>guide</td><td><span class="kind">Help with the plugin itself</span></td><td>none</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <section aria-labelledby="say">
     <div class="eyebrow">Say this</div>
@@ -196,73 +260,6 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
     </div>
   </section>
 
-  <section aria-labelledby="terms">
-    <div class="eyebrow">Skills, personas and agents</div>
-    <h2 id="terms">Three words, three meanings</h2>
-    <div class="grid">
-      <div class="card">
-        <span class="term">Skill · the container</span>
-        <h3>A packaged set of instructions</h3>
-        <p class="when">Claude loads one when it fits the task, or when you name it. Every item on this page is a skill. Skills work everywhere: chat, Cowork, Claude Code and your phone.</p>
-        <div class="prompt"><span>Use the review-work skill on this.</span><button class="copy" type="button">Copy</button></div>
-      </div>
-      <div class="card">
-        <span class="term">Persona · a role</span>
-        <h3>A point of view with limits</h3>
-        <p class="when">Some skills make Claude play a role: the reviewer doesn't approve its own work, the researcher doesn't decide for you. Other skills are procedures (a brief, a catch-up) or the rules everything follows.</p>
-        <div class="prompt"><span>Act as the reviewer and check this against the brief.</span><button class="copy" type="button">Copy</button></div>
-      </div>
-      <div class="card">
-        <span class="term">Agent · Claude Code and Cowork</span>
-        <h3>A persona run as a separate helper</h3>
-        <p class="when">It gets its own fresh memory and only the tools it needs, and it hasn't seen the work being made, so its check is truly independent. Four personas have an agent.</p>
-        <div class="prompt"><span>Have the reviewer agent check this.</span><button class="copy" type="button">Copy</button></div>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table class="fit">
-        <thead><tr><th>Skill</th><th>What it is</th><th>Agent (Code, Cowork)</th></tr></thead>
-        <tbody>
-          <tr><td>plan-project</td><td><span class="kind persona">Persona: planner</span></td><td>planner</td></tr>
-          <tr><td>review-work</td><td><span class="kind persona">Persona: reviewer</span></td><td>reviewer</td></tr>
-          <tr><td>challenge</td><td><span class="kind persona">Persona: devil's advocate</span></td><td>devils-advocate</td></tr>
-          <tr><td>research</td><td><span class="kind persona">Persona: researcher</span></td><td>researcher</td></tr>
-          <tr><td>design-scheduled-task</td><td><span class="kind persona">Persona: scheduler</span></td><td>none</td></tr>
-          <tr><td>catch-up-project</td><td><span class="kind">Procedure that runs the personas in order</span></td><td>none (uses the four agents)</td></tr>
-          <tr><td>write-brief</td><td><span class="kind">Procedure</span></td><td>none</td></tr>
-          <tr><td>check-setup</td><td><span class="kind">Procedure</span></td><td>none</td></tr>
-          <tr><td>working-principles</td><td><span class="kind">The rules every persona follows</span></td><td>none</td></tr>
-          <tr><td>guide</td><td><span class="kind">Help with the plugin itself</span></td><td>none</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>Persona or agent? Same power, different knowledge</h3>
-    <p class="when">A persona in your conversation isn't weaker than an agent: it's the same Claude with the same abilities. The difference is what it knows while it works.</p>
-    <div class="table-wrap">
-      <table class="fit">
-        <thead><tr><th></th><th>Persona in the conversation</th><th>Agent</th></tr></thead>
-        <tbody>
-          <tr><td>Knows</td><td>Everything you've discussed: goals, decisions, preferences</td><td>Only the brief and the sources it's given</td></tr>
-          <tr><td>Questions</td><td>Can ask you as it goes</td><td>Can't; puts them in its report</td></tr>
-          <tr><td>Independence</td><td>May go easier on work it helped make</td><td>Fresh eyes: it didn't see the work being made</td></tr>
-          <tr><td>Cost</td><td>Faster and cheaper</td><td>More time and usage; a thin brief gets a thin review</td></tr>
-          <tr><td>Works in</td><td>Everywhere</td><td>Claude Code and Cowork; not plain chat</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="table-wrap">
-      <table class="fit">
-        <thead><tr><th>Situation</th><th>Use</th></tr></thead>
-        <tbody>
-          <tr><td>Everyday drafting, planning, quick checks</td><td>The persona, right in the conversation</td></tr>
-          <tr><td>Checking work Claude just helped make, when the stakes are real</td><td>The agent, in Claude Code or Cowork</td></tr>
-          <tr><td>In plain chat, but you want an independent check</td><td>A fresh chat: paste only the brief and the work, then ask for the review (prompt below)</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="prompt"><span>Review this against the brief as someone who didn't make it. Check the work and the sources themselves, not any summary of them.</span><button class="copy" type="button">Copy</button></div>
-  </section>
-
   <section aria-labelledby="flows">
     <div class="eyebrow">Common flows</div>
     <h2 id="flows">Putting them together</h2>
@@ -300,22 +297,33 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
     </div>
   </section>
 
-  <section aria-labelledby="places">
-    <div class="eyebrow">Where work should live</div>
-    <h2 id="places">Pick the right place</h2>
+  <section aria-labelledby="choose">
+    <div class="eyebrow">Checking work</div>
+    <h2 id="choose">Persona or agent? Same power, different knowledge</h2>
+    <p class="when">A persona in your conversation isn't weaker than an agent: it's the same Claude with the same abilities. The difference is what it knows while it works.</p>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>Place</th><th>Best for</th><th>Time to move when…</th></tr></thead>
+      <table class="fit">
+        <thead><tr><th></th><th>Persona in the conversation</th><th>Agent</th></tr></thead>
         <tbody>
-          <tr><td>Regular chat</td><td>One-offs you finish in one sitting</td><td>You keep coming back, re-explain context, or re-upload files</td></tr>
-          <tr><td>Claude Project</td><td>Ongoing thinking and writing on one topic, with shared files and instructions</td><td>It's mostly doing (files, apps, many deliverables), or it's code that must run</td></tr>
-          <tr><td>Cowork task</td><td>Multi-step doing: files, connected apps, documents and spreadsheets</td><td>It's quick (use chat), or it's software needing a repo and tests</td></tr>
-          <tr><td>Cowork scheduled task</td><td>The same request on a rhythm</td><td>It's always quiet, often ignored, or needs approval every run</td></tr>
-          <tr><td>Claude Code</td><td>Software that needs to run, be tested and versioned</td><td>The output is a plan, document or decision, not working code</td></tr>
+          <tr><td>Knows</td><td>Everything you've discussed: goals, decisions, preferences</td><td>Only the brief and the sources it's given</td></tr>
+          <tr><td>Questions</td><td>Can ask you as it goes</td><td>Can't; puts them in its report</td></tr>
+          <tr><td>Independence</td><td>May go easier on work it helped make</td><td>Fresh eyes: it didn't see the work being made</td></tr>
+          <tr><td>Cost</td><td>Faster and cheaper</td><td>More time and usage; a thin brief gets a thin review</td></tr>
+          <tr><td>Works in</td><td>Everywhere</td><td>Claude Code and Cowork; not plain chat</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="when">Often the answer is a split, such as planning in a Project, building in Claude Code, and a weekly check as a scheduled task.</p>
+    <div class="table-wrap">
+      <table class="fit">
+        <thead><tr><th>Situation</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Everyday drafting, planning, quick checks</td><td>The persona, right in the conversation</td></tr>
+          <tr><td>Checking work Claude just helped make, when the stakes are real</td><td>The agent, in Claude Code or Cowork</td></tr>
+          <tr><td>In plain chat, but you want an independent check</td><td>A fresh chat: paste only the brief and the work, then ask for the review (prompt below)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prompt"><span>Review this against the brief as someone who didn't make it. Check the work and the sources themselves, not any summary of them.</span><button class="copy" type="button">Copy</button></div>
   </section>
 
   <section aria-labelledby="report">
@@ -336,6 +344,24 @@ NEEDS YOU:     only logins, irreversible steps, spending, open choices</pre>
       <span class="pill">important: fix soon</span>
       <span class="pill">minor: nice to fix</span>
     </div>
+  </section>
+
+  <section aria-labelledby="places">
+    <div class="eyebrow">Where work should live</div>
+    <h2 id="places">Pick the right place</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Place</th><th>Best for</th><th>Time to move when…</th></tr></thead>
+        <tbody>
+          <tr><td>Regular chat</td><td>One-offs you finish in one sitting</td><td>You keep coming back, re-explain context, or re-upload files</td></tr>
+          <tr><td>Claude Project</td><td>Ongoing thinking and writing on one topic, with shared files and instructions</td><td>It's mostly doing (files, apps, many deliverables), or it's code that must run</td></tr>
+          <tr><td>Cowork task</td><td>Multi-step doing: files, connected apps, documents and spreadsheets</td><td>It's quick (use chat), or it's software needing a repo and tests</td></tr>
+          <tr><td>Cowork scheduled task</td><td>The same request on a rhythm</td><td>It's always quiet, often ignored, or needs approval every run</td></tr>
+          <tr><td>Claude Code</td><td>Software that needs to run, be tested and versioned</td><td>The output is a plan, document or decision, not working code</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="when">Often the answer is a split, such as planning in a Project, building in Claude Code, and a weekly check as a scheduled task.</p>
   </section>
 
   <section aria-labelledby="rules">
@@ -378,7 +404,7 @@ NEEDS YOU:     only logins, irreversible steps, spending, open choices</pre>
     <p class="note"><strong>Keeping this page fresh:</strong> the master copy is <code>docs/quick-reference.html</code> in the AI-Helpers repo. A check on every pull request fails if a skill is added, renamed or changed without this page being reviewed. The build ID in the footer identifies this exact version: if it matches the footer of <code>docs/quick-reference.html</code> in the repo, this page is current.</p>
   </section>
 
-  <footer>Build <strong class="build">62b7e986</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
+  <footer>Build <strong class="build">cf0f0ac4</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
 </div>
 
 <script>
