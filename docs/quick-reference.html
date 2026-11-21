@@ -2,12 +2,12 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-helpers-version" content="0.6.0">
 <meta name="ai-helpers-reviewed" content="challenge:7cc871ac,check-setup:da53961e,design-scheduled-task:2e08a08d,guide:a44f45d4,plan-project:5a438f63,project-checkpoint:59490e5a,research:e7e7e50b,review-work:b91fe9ca,working-principles:d5315ddf,write-brief:bd8ff145">
-<meta name="ai-helpers-build" content="62f112ff">
+<meta name="ai-helpers-build" content="977a6f0b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a learning order. Stamp and jump bar, then words, principles, sub-agents, places, working on a project (project-checkpoint), individual skills, report format and setup. One column on phones, two-column card grids on wider screens. */
+/* Layout: a learning order. Stamp and jump bar, then key terms, sub-agents, principles, places, how to run a project (project-checkpoint), individual skills, report format and setup. One column on phones, two-column card grids on wider screens. */
 :root {
   --bg: #f6f7f6;
   --surface: #ffffff;
@@ -123,6 +123,7 @@ nav.jump a {
   padding: 6px 11px; min-height: 36px; display: inline-flex; align-items: center; background: var(--surface);
 }
 nav.jump a:hover { border-color: var(--accent); }
+nav.jump .n { color: var(--accent); font-weight: 600; margin-right: 5px; }
 section, .group, .card { scroll-margin-top: 16px; }
 .card > .card { background: var(--bg); }
 .group { display: flex; flex-direction: column; gap: 10px; }
@@ -159,19 +160,19 @@ ol.steps.small { gap: 4px; font-size: 0.88rem; color: var(--muted); }
   <header>
     <div class="eyebrow">Quick reference</div>
     <h1>AI-Helpers Field Guide</h1>
-    <p class="lede">How to work with Claude using your ai-helpers skills in chat, Cowork and Claude Code, read top to bottom: the words, the principles, when to use a sub-agent, where work should run, how to run a project with one trigger, and each skill on its own. Copy any prompt, paste it, and change the part in brackets.</p>
+    <p class="lede">How to work with Claude using your ai-helpers skills in chat, Cowork and Claude Code, read top to bottom: the key terms, when to use a sub-agent, the principles, where work should live, how to run a project, and each skill on its own. Copy any prompt, paste it, and change the part in brackets.</p>
     <div class="stamp">
       <span>Describes <strong>ai-helpers v0.6.0</strong></span>
-      <span>Updated <strong>2026-11-15</strong></span>
+      <span>Updated <strong>2026-11-21</strong></span>
       <span>Out of date? Ask Claude: <em>“Is my quick reference up to date? It says v0.6.0.”</em></span>
     </div>
     <nav class="jump" aria-label="Sections">
-      <a href="#terms">Words</a><a href="#rules">Principles</a><a href="#check">Sub-agents</a><a href="#places">Where</a><a href="#path">Projects</a><a href="#say">Skills</a><a href="#report">Results</a><a href="#setup">Install</a>
+      <a href="#terms"><span class="n">1</span>Key terms</a><a href="#check"><span class="n">2</span>Sub-agents</a><a href="#rules"><span class="n">3</span>Principles</a><a href="#places"><span class="n">4</span>Where work lives</a><a href="#path"><span class="n">5</span>How to</a><a href="#say"><span class="n">6</span>Individual skills</a><a href="#report"><span class="n">7</span>Reading results</a><a href="#setup"><span class="n">8</span>Install and update</a>
     </nav>
   </header>
 
   <section aria-labelledby="terms">
-    <div class="eyebrow">1 · The words</div>
+    <div class="eyebrow">1 · Key terms</div>
     <h2 id="terms">Skills, personas, procedures and agents</h2>
     <p class="when">Everything in ai-helpers is built from four ideas. The rest of this page uses them.</p>
     <div class="grid">
@@ -196,8 +197,39 @@ ol.steps.small { gap: 4px; font-size: 0.88rem; color: var(--muted); }
     </div>
   </section>
 
+  <section aria-labelledby="check">
+    <div class="eyebrow">2 · Sub-agents</div>
+    <h2 id="check">Getting an independent check: persona or agent?</h2>
+    <p class="when">An ai-helpers rule is that whoever did the work doesn't approve it (<a href="#rules">principle 3</a>). A persona in the same conversation helps, but it has seen the work being made. A sub-agent hasn't.</p>
+    <p class="when">Same power, different knowledge. A persona in your conversation is the same Claude with the same abilities as an agent. The difference is what it knows while it works.</p>
+        <div class="table-wrap">
+          <table class="fit">
+            <thead><tr><th></th><th>Persona in the conversation</th><th>Agent</th></tr></thead>
+            <tbody>
+              <tr><td>Knows</td><td>Everything you've discussed: goals, decisions, preferences</td><td>Only the brief and the sources it's given</td></tr>
+              <tr><td>Questions</td><td>Can ask you as it goes</td><td>Can't; puts them in its report</td></tr>
+              <tr><td>Independence</td><td>May go easier on work it helped make</td><td>Fresh eyes: it didn't see the work being made</td></tr>
+              <tr><td>Cost</td><td>Faster and cheaper</td><td>More time and usage; a thin brief gets a thin review</td></tr>
+              <tr><td>Works in</td><td>Everywhere</td><td>Claude Code and Cowork; not plain chat</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table class="fit">
+            <thead><tr><th>Situation</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td>Everyday drafting, planning, quick checks</td><td>The persona, right in the conversation</td></tr>
+              <tr><td>Checking work Claude just helped make, when the stakes are real</td><td>The agent, in Claude Code or Cowork (first prompt below)</td></tr>
+              <tr><td>In plain chat, but you want an independent check</td><td>A fresh chat: paste only the brief and the work, then ask for the review (second prompt below)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prompt"><span>Have the reviewer agent check this.</span><button class="copy" type="button">Copy</button></div>
+    <div class="prompt"><span>Review this against the brief as someone who didn't make it. Check the work and the sources themselves, not any summary of them.</span><button class="copy" type="button">Copy</button></div>
+  </section>
+
   <section aria-labelledby="rules">
-    <div class="eyebrow">2 · The principles</div>
+    <div class="eyebrow">3 · Principles</div>
     <h2 id="rules">The rules every persona follows</h2>
     <p class="when">Every persona follows these 16 rules. They explain why Claude writes a brief before working, asks before some steps, and never approves its own work. Numbered as in the <a href="#skill-working-principles">working-principles</a> skill, so “principle 6” in a report can be looked up here.</p>
     <div class="rule-groups">
@@ -232,39 +264,8 @@ ol.steps.small { gap: 4px; font-size: 0.88rem; color: var(--muted); }
     </div>
   </section>
 
-  <section aria-labelledby="check">
-    <div class="eyebrow">3 · Sub-agents</div>
-    <h2 id="check">Getting an independent check: persona or agent?</h2>
-    <p class="when">Principle 3 says whoever did the work doesn't approve it. A persona in the same conversation helps, but it has seen the work being made. A sub-agent hasn't.</p>
-    <p class="when">Same power, different knowledge. A persona in your conversation is the same Claude with the same abilities as an agent. The difference is what it knows while it works.</p>
-        <div class="table-wrap">
-          <table class="fit">
-            <thead><tr><th></th><th>Persona in the conversation</th><th>Agent</th></tr></thead>
-            <tbody>
-              <tr><td>Knows</td><td>Everything you've discussed: goals, decisions, preferences</td><td>Only the brief and the sources it's given</td></tr>
-              <tr><td>Questions</td><td>Can ask you as it goes</td><td>Can't; puts them in its report</td></tr>
-              <tr><td>Independence</td><td>May go easier on work it helped make</td><td>Fresh eyes: it didn't see the work being made</td></tr>
-              <tr><td>Cost</td><td>Faster and cheaper</td><td>More time and usage; a thin brief gets a thin review</td></tr>
-              <tr><td>Works in</td><td>Everywhere</td><td>Claude Code and Cowork; not plain chat</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="table-wrap">
-          <table class="fit">
-            <thead><tr><th>Situation</th><th>Use</th></tr></thead>
-            <tbody>
-              <tr><td>Everyday drafting, planning, quick checks</td><td>The persona, right in the conversation</td></tr>
-              <tr><td>Checking work Claude just helped make, when the stakes are real</td><td>The agent, in Claude Code or Cowork (first prompt below)</td></tr>
-              <tr><td>In plain chat, but you want an independent check</td><td>A fresh chat: paste only the brief and the work, then ask for the review (second prompt below)</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="prompt"><span>Have the reviewer agent check this.</span><button class="copy" type="button">Copy</button></div>
-    <div class="prompt"><span>Review this against the brief as someone who didn't make it. Check the work and the sources themselves, not any summary of them.</span><button class="copy" type="button">Copy</button></div>
-  </section>
-
   <section aria-labelledby="places">
-    <div class="eyebrow">4 · Where it runs</div>
+    <div class="eyebrow">4 · Where work lives</div>
     <h2 id="places">Where work should live</h2>
     <div class="table-wrap">
       <table>
@@ -282,8 +283,8 @@ ol.steps.small { gap: 4px; font-size: 0.88rem; color: var(--muted); }
   </section>
 
   <section aria-labelledby="path">
-    <div class="eyebrow">5 · Working on a project</div>
-    <h2 id="path">One trigger for a project</h2>
+    <div class="eyebrow">5 · How to</div>
+    <h2 id="path">How to run a project</h2>
     <p class="when">Whether a project is new, under way, or one you're returning to, start with the same words. Claude works out where it stands, runs the skills that situation needs, and keeps a notes file, <strong>PROJECT_STATUS.md</strong>, that tells the next session where to start.</p>
     <div class="prompt"><span>Run a project checkpoint.</span><button class="copy" type="button">Copy</button></div>
     <div class="grid">
@@ -414,7 +415,7 @@ ol.steps.small { gap: 4px; font-size: 0.88rem; color: var(--muted); }
   </section>
 
   <section aria-labelledby="report">
-    <div class="eyebrow">7 · Reading the answer</div>
+    <div class="eyebrow">7 · Reading results</div>
     <h2 id="report">Every report ends the same way</h2>
     <pre class="header">RESULT:        what's true now, in one sentence
 ROLE:          who did it
@@ -451,7 +452,7 @@ NEEDS YOU:     only logins, irreversible steps, spending, open choices</pre>
     <p class="note"><strong>Keeping this page fresh:</strong> the master copy is <code>docs/quick-reference.html</code> in the AI-Helpers repo. A check on every pull request fails if a skill is added, renamed or changed without this page being reviewed. The build ID in the footer identifies this exact version: if it matches the footer of <code>docs/quick-reference.html</code> in the repo, this page is current.</p>
   </section>
 
-  <footer>Build <strong class="build">62f112ff</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
+  <footer>Build <strong class="build">977a6f0b</strong> · Built from the AI-Helpers repo. Personas and principles adapted from Department of Internal Arguments and Scrum Around and Find Out by ChiefGyk3D (Apache-2.0).</footer>
 </div>
 
 <script>
